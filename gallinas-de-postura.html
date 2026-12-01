@@ -1836,6 +1836,109 @@
   <div class="vt__rows"></div>
 </section>
 
+<!-- ============ HERRAMIENTA DEL CURSO ============ -->
+<style>
+  .herr-section{padding:56px 0;background:var(--crema);}
+  .herr-card{
+    display:grid;grid-template-columns:1.15fr 1fr;gap:0;overflow:hidden;
+    background:var(--base-negro);border-radius:22px;
+    box-shadow:0 24px 50px -18px rgba(7,35,12,.45);
+  }
+  .herr-info{padding:clamp(28px,4vw,46px);display:flex;flex-direction:column;align-items:flex-start;gap:14px;}
+  .herr-tag{
+    font-family:'Archivo',sans-serif;font-weight:800;font-size:.72rem;letter-spacing:.14em;
+    text-transform:uppercase;color:#4caf50;background:rgba(76,175,80,.14);
+    border:1px solid rgba(76,175,80,.4);padding:6px 12px;border-radius:999px;
+  }
+  .herr-info h2{color:#fff;font-size:clamp(1.6rem,3.2vw,2.2rem);font-weight:900;}
+  .herr-info p{color:rgba(255,255,255,.72);font-size:1rem;line-height:1.6;max-width:420px;}
+  .herr-info .btn{margin-top:6px;}
+  .herr-mini{color:rgba(255,255,255,.45);font-size:.78rem;}
+  .herr-visual{
+    position:relative;min-height:240px;
+    background:radial-gradient(420px 260px at 70% 30%,rgba(76,175,80,.22),transparent 70%),#0a2e11;
+    display:grid;place-items:center;padding:26px;
+  }
+  .herr-visual svg{width:100%;max-width:360px;height:auto;}
+  @media(max-width:760px){
+    .herr-card{grid-template-columns:1fr;}
+    .herr-visual{min-height:190px;order:-1;}
+  }
+  .herr-overlay{
+    position:fixed;inset:0;z-index:9999;background:#0b120f;
+    display:flex;flex-direction:column;
+  }
+  .herr-overlay[hidden]{display:none;}
+  .herr-topbar{
+    display:flex;align-items:center;gap:14px;padding:12px 16px;
+    background:#0b120f;border-bottom:1px solid rgba(255,255,255,.08);
+    color:rgba(255,255,255,.65);font-family:'Archivo',sans-serif;font-size:.85rem;font-weight:700;
+  }
+  .herr-volver{
+    display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;
+    background:rgba(76,175,80,.14);border:1px solid rgba(76,175,80,.45);color:#4caf50;
+    font-family:'Archivo',sans-serif;font-weight:800;font-size:.85rem;cursor:pointer;
+  }
+  .herr-volver:hover{background:rgba(76,175,80,.25);}
+  .herr-overlay iframe{flex:1;width:100%;border:0;background:#0b120f;}
+</style>
+<section class="herr-section" id="herramienta" aria-label="Herramienta incluida en el curso">
+  <div class="wrap">
+    <div class="herr-card">
+      <div class="herr-info">
+        <span class="herr-tag">Incluida en tu curso</span>
+        <h2>Simulador de Parvada</h2>
+        <p>Mete tus números y mira cuánto ganará tu parvada: curva de postura semana a semana, punto de equilibrio, costo por huevo y tu calendario de vacunación con fechas reales.</p>
+        <button class="btn btn-fire herr-abrir" type="button">Probar la herramienta gratis</button>
+        <span class="herr-mini">Sin registro · prueba gratuita de 2:30 min</span>
+      </div>
+      <div class="herr-visual" aria-hidden="true">
+        <svg viewBox="0 0 360 200" fill="none">
+          <line x1="30" y1="160" x2="340" y2="160" stroke="rgba(255,255,255,.15)"/>
+          <line x1="30" y1="110" x2="340" y2="110" stroke="rgba(255,255,255,.08)"/>
+          <line x1="30" y1="60" x2="340" y2="60" stroke="rgba(255,255,255,.08)"/>
+          <path d="M30 160 C70 158 82 70 120 48 C150 31 200 28 250 32 C290 35 320 42 340 48" stroke="#4caf50" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M30 160 C70 158 82 70 120 48 C150 31 200 28 250 32 C290 35 320 42 340 48 L340 160 L30 160 Z" fill="url(#herrGrad)"/>
+          <defs><linearGradient id="herrGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#4caf50" stop-opacity=".3"/>
+            <stop offset="1" stop-color="#4caf50" stop-opacity="0"/>
+          </linearGradient></defs>
+          <circle cx="200" cy="29" r="5.5" fill="#4caf50" stroke="#0a2e11" stroke-width="2.5"/>
+          <text x="200" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="#4caf50" font-family="Archivo,sans-serif">Pico 95.8%</text>
+          <text x="340" y="180" text-anchor="end" font-size="10" fill="rgba(255,255,255,.4)" font-family="Inter,sans-serif">semana de edad</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="herr-overlay" id="herrOverlay" hidden>
+  <div class="herr-topbar">
+    <button class="herr-volver" id="herrVolver" type="button">&#8592; Volver al curso</button>
+    <span>Simulador de Parvada &middot; Versi&oacute;n de prueba</span>
+  </div>
+  <iframe id="herrFrame" title="Simulador de Parvada"></iframe>
+</div>
+
+<script>
+(function(){
+  var overlay = document.getElementById('herrOverlay');
+  var frame = document.getElementById('herrFrame');
+  var abrir = document.querySelector('.herr-abrir');
+  var volver = document.getElementById('herrVolver');
+  if (!overlay || !abrir) return;
+  abrir.addEventListener('click', function(){
+    if (!frame.src) frame.src = 'herramienta-gallinas.html?demo=1';
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+  });
+  volver.addEventListener('click', function(){
+    overlay.hidden = true;
+    document.body.style.overflow = '';
+  });
+})();
+</script>
+
 <!-- ============ FAQ ============ -->
 <section class="faq-section" aria-label="Preguntas frecuentes">
   <div class="faq-wrapper">
