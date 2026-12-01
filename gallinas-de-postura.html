@@ -1983,7 +1983,7 @@
   if (!overlay || !abrir) return;
   var FUENTES = [
     'herramienta-gallinas.html',
-    'https://cdn.jsdelivr.net/gh/teccapitalweb/VISIONPECUARIA2@32153b57020ecc81dceafabd7545a79c4f404365/herramienta-gallinas.html'
+    'https://cdn.jsdelivr.net/gh/teccapitalweb/VISIONPECUARIA2@03a3e8b996c5b0f648964a0909c115bf254d051a/herramienta-gallinas.html'
   ];
   var cargado = false, cargando = false, overflowPrevio = '';
 
@@ -2025,14 +2025,18 @@
     document.body.style.overflow = 'hidden';
     cargar();
   });
-  volver.addEventListener('click', function(){
+  function mostrarSeccionCurso(id){
     overlay.close();
+    window.location.hash = id;
+    document.getElementById(id)?.scrollIntoView({block:'start'});
+  }
+  volver.addEventListener('click', function(){
+    mostrarSeccionCurso('herramienta');
   });
   window.addEventListener('message', function(ev){
-    if (ev.origin !== window.location.origin || ev.source !== frame.contentWindow || ev.data !== 'vp-parvada-inscripcion' || !overlay.open) return;
-    overlay.close();
-    window.location.hash = 'inscribete';
-    document.getElementById('inscribete')?.scrollIntoView({block:'start'});
+    if (ev.origin !== window.location.origin || ev.source !== frame.contentWindow || !overlay.open) return;
+    if (ev.data === 'vp-parvada-inscripcion') mostrarSeccionCurso('inscribete');
+    if (ev.data === 'vp-parvada-volver-curso') mostrarSeccionCurso('herramienta');
   });
   overlay.addEventListener('close', function(){
     document.body.style.overflow = overflowPrevio;
