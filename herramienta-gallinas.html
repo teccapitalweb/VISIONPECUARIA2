@@ -391,7 +391,7 @@ body.demo-finalizada{overflow:hidden}
     </ul>
     <div class="botones">
       <a class="btn primario" id="enlaceCurso" target="_top" href="gallinas-de-postura.html#inscribete">Registrarme al curso</a>
-      <a class="btn fantasma" target="_top" href="https://www.visionpecuariamx.com/">Regresar al inicio</a>
+      <a class="btn fantasma" id="enlaceVolverCurso" target="_top" href="https://visionpecuariamx.com/gallinas-de-postura#herramienta">Volver al curso</a>
     </div>
   </div>
 </div>
@@ -795,6 +795,10 @@ if (demoEmbebido){
   $('enlaceCurso').addEventListener('click', ev => {
     ev.preventDefault();
     window.parent.postMessage('vp-parvada-inscripcion', window.parent.location.origin);
+  });
+  $('enlaceVolverCurso').addEventListener('click', ev => {
+    ev.preventDefault();
+    window.parent.postMessage('vp-parvada-volver-curso', window.parent.location.origin);
   });
 }
 function mostrarFinDemo(){
