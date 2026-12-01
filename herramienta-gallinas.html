@@ -2,381 +2,230 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Simulador de Parvada</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --base:#0b120f;
-  --surface:#111a15;
-  --surface-2:#16211b;
-  --line:#223029;
-  --accent:#2dd4a0;
-  --accent-dim:rgba(45,212,160,.14);
-  --blue:#60a5fa;
-  --text:#e8f0ec;
-  --muted:#8fa49a;
-  --bad:#f08a8a;
+  --base:#f5f7fb;
+  --surface:#fff;
+  --surface-2:#f0f4fa;
+  --line:#dce4ef;
+  --text:#16263d;
+  --muted:#52647a;
+  --accent:#23518b;
+  --accent-dim:#eaf1fa;
+  --amber:#f5bc48;
+  --amber-ink:#815416;
+  --amber-dim:#fff5e1;
+  --bad:#aa3547;
   --font-display:'Space Grotesk',sans-serif;
   --font-body:'DM Sans',sans-serif;
-  --radius:14px;
-  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --radius:16px;
+  --shadow:0 8px 24px rgba(22,38,61,.06);
 }
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  background:var(--base);
-  color:var(--text);
-  font-family:var(--font-body);
-  font-size:15px;
-  line-height:1.5;
-  min-height:100vh;
-  background-image:radial-gradient(1200px 600px at 85% -10%, rgba(45,212,160,.07), transparent 60%);
-}
-::selection{background:var(--accent);color:#06211a}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--base);color:var(--text);font:15px/1.5 var(--font-body);min-height:100vh}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit}
+button,a,input,select,summary{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+::selection{background:var(--amber);color:var(--text)}
 
-/* ---------- Topbar ---------- */
 .topbar{
-  display:flex;align-items:center;gap:14px;
-  padding:16px clamp(16px,4vw,40px);
-  border-bottom:1px solid var(--line);
-  position:sticky;top:0;z-index:50;
-  background:rgba(11,18,15,.85);backdrop-filter:blur(10px);
+  display:flex;align-items:center;gap:12px;padding:12px clamp(14px,4vw,40px);
+  padding-left:max(clamp(14px,4vw,40px),env(safe-area-inset-left));
+  padding-right:max(clamp(14px,4vw,40px),env(safe-area-inset-right));
+  color:#fff;background:var(--text);border-bottom:1px solid #293c56;
 }
 .brand-mark{
-  width:38px;height:38px;border-radius:10px;flex:0 0 auto;
-  background:linear-gradient(145deg,#173527,#0e241b);
-  border:1px solid rgba(45,212,160,.35);
-  display:grid;place-items:center;
+  width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;
+  color:var(--amber);background:#2b3e59;
 }
 .brand-mark svg{width:22px;height:22px}
-.brand-txt{display:flex;flex-direction:column;line-height:1.15}
-.brand-txt .kicker{font-family:var(--font-display);font-size:.68rem;letter-spacing:.22em;color:var(--accent);text-transform:uppercase;font-weight:600}
-.brand-txt .name{font-family:var(--font-display);font-weight:700;font-size:1.05rem;letter-spacing:-.01em}
+.brand-txt{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.15}
+.brand-txt .kicker{color:#c6d3e5;font-size:.7rem;font-weight:700}
+.brand-txt .name{font:700 1.05rem/1.2 var(--font-display)}
 .topbar .spacer{flex:1}
 .demo-pill{
-  display:none;align-items:center;gap:8px;
-  font-family:var(--font-display);font-weight:600;font-size:.8rem;
-  padding:7px 14px;border-radius:999px;
-  background:var(--accent-dim);border:1px solid rgba(45,212,160,.4);color:var(--accent);
+  display:none;padding:5px 10px;border:1px solid #6c5b40;border-radius:99px;
+  background:#3d372e;color:#ffdb8a;font-size:.79rem;font-weight:700;
+  white-space:nowrap;font-variant-numeric:tabular-nums;
 }
-.demo-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1.4s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 body.demo .demo-pill{display:inline-flex}
 
-/* ---------- Layout ---------- */
 .wrap{
-  display:grid;grid-template-columns:320px 1fr;
-  gap:clamp(16px,2.5vw,30px);
-  padding:clamp(16px,3vw,34px) clamp(16px,4vw,40px) 60px;
-  max-width:1360px;margin:0 auto;
+  display:grid;grid-template-columns:minmax(240px,310px) minmax(0,1fr);
+  grid-template-areas:'panel resumen' 'panel contenido';
+  align-items:start;gap:clamp(16px,2.4vw,28px);
+  max-width:1360px;margin:0 auto;padding:clamp(18px,3.4vw,36px) clamp(14px,4vw,40px) 30px;
 }
-@media(max-width:940px){.wrap{grid-template-columns:1fr}}
-
-/* ---------- Panel de inputs ---------- */
-.panel{
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-  padding:22px;
-  box-shadow:var(--shadow);
-  align-self:start;
+.resumen{grid-area:resumen;min-width:0}
+.resumen h1{font:700 clamp(1.45rem,2.7vw,2.1rem)/1.15 var(--font-display);letter-spacing:-.035em}
+.resumen > p{margin:5px 0 15px;color:var(--muted);font-size:.87rem}
+.contenido{grid-area:contenido;min-width:0}
+.panel{grid-area:panel;min-width:0}
+.panel,.card,.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.panel summary{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;
+  padding:12px 16px;list-style:none;cursor:pointer;font:700 1rem/1.25 var(--font-display);
 }
-@media(min-width:941px){.panel{position:sticky;top:86px}}
-.panel h2{
-  font-family:var(--font-display);font-size:.78rem;font-weight:600;
-  letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
-  margin-bottom:18px;display:flex;align-items:center;gap:8px;
-}
-.panel h2::after{content:'';flex:1;height:1px;background:var(--line)}
-.field{margin-bottom:16px}
-.field label{
-  display:flex;justify-content:space-between;align-items:baseline;
-  font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:500;
-}
-.field label .val{color:var(--text);font-family:var(--font-display);font-weight:600;font-size:.9rem}
+.panel summary::-webkit-details-marker{display:none}
+.panel summary small{display:block;margin-top:2px;color:var(--muted);font:400 .75rem/1.35 var(--font-body)}
+.panel summary svg{flex:none;color:var(--accent)}
+.panel[open] summary svg{transform:rotate(180deg)}
+.panel-campos{padding:16px;border-top:1px solid var(--line)}
+.panel h2{font:700 .9rem/1.2 var(--font-display);margin:4px 0 13px}
+.field{margin-bottom:12px;min-width:0}
+.field label{display:flex;justify-content:space-between;align-items:baseline;gap:4px;min-height:1.2em;margin-bottom:4px;color:var(--muted);font-size:.79rem;font-weight:700}
+.field label .val{color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
 .field input[type=number],.field input[type=date],.field select{
-  width:100%;padding:10px 12px;
-  background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
-  color:var(--text);font-family:var(--font-body);font-size:.92rem;
-  transition:border-color .15s;
+  display:block;width:100%;max-width:100%;min-width:0;min-height:44px;padding:8px 10px;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:9px;color:var(--text);font-size:16px;
 }
-.field input:focus,.field select:focus{outline:none;border-color:var(--accent)}
-.field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238fa49a' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
-input[type=range]{
-  width:100%;height:4px;appearance:none;background:var(--line);border-radius:4px;margin-top:10px;cursor:pointer;
-}
-input[type=range]::-webkit-slider-thumb{
-  appearance:none;width:18px;height:18px;border-radius:50%;
-  background:var(--accent);border:3px solid #0a1d16;box-shadow:0 0 0 1px var(--accent);
-  cursor:grab;transition:transform .12s;
-}
-input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.panel .acciones{display:flex;flex-direction:column;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.field input[type=date]{appearance:none}
+.field select{appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2352647a' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+input[type=range]{display:block;width:100%;height:36px;appearance:none;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:8px;background:#dce7f6}
+input[type=range]::-moz-range-track{height:6px;border-radius:8px;background:#dce7f6}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;margin-top:-8px;border:2px solid #fff;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:2px solid #fff;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 11px}
+.panel .acciones{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .btn{
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  padding:11px 16px;border-radius:11px;border:1px solid var(--line);
-  background:var(--surface-2);color:var(--text);
-  font-family:var(--font-display);font-weight:600;font-size:.88rem;
-  cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 14px;
+  border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);
+  font:700 .87rem/1.2 var(--font-display);text-align:center;cursor:pointer;
 }
-.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.3);border-color:var(--accent)}
-.btn:active{transform:translateY(0)}
-.btn.primario{background:var(--accent);color:#06211a;border-color:var(--accent)}
-.btn.primario:hover{box-shadow:0 8px 24px rgba(45,212,160,.3)}
-.btn .candado{display:none;width:14px;height:14px}
+.btn:hover{border-color:var(--accent);background:var(--accent-dim)}
+.btn.primario{border-color:#e4ad3b;background:var(--amber)}
+.btn.primario:hover{background:#ffcc65;border-color:#c99224}
+.btn .candado{display:none;width:14px;height:14px;flex:none}
 body.demo .btn.bloqueable .candado{display:inline-block}
-body.demo .btn.bloqueable{opacity:.55;cursor:not-allowed}
-body.demo .btn.bloqueable:hover{transform:none;box-shadow:none;border-color:var(--line)}
-.aviso-copiado{
-  font-size:.78rem;color:var(--accent);text-align:center;height:1em;
-  opacity:0;transition:opacity .3s;
-}
-.aviso-copiado.ver{opacity:1}
+body.demo .btn.bloqueable{border-color:var(--line);background:var(--surface-2);color:var(--muted);cursor:not-allowed}
+.aviso-copiado{color:var(--accent);font-size:.76rem;text-align:center}
+.aviso-copiado:not(.ver){display:none}
 
-/* ---------- KPIs ---------- */
-.kpis{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;
-}
-@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}}
-.kpi{
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  padding:18px 20px;position:relative;overflow:hidden;
-  animation:subir .5s ease forwards;opacity:0;
-}
-.kpi:nth-child(1){animation-delay:.05s}
-.kpi:nth-child(2){animation-delay:.12s}
-.kpi:nth-child(3){animation-delay:.19s}
-.kpi:nth-child(4){animation-delay:.26s}
-@keyframes subir{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-.kpi .tag{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}
-.kpi .num{
-  font-family:var(--font-display);font-weight:700;
-  font-size:clamp(1.4rem,2.2vw,1.85rem);letter-spacing:-.02em;margin-top:4px;
-  font-variant-numeric:tabular-nums;
-}
-.kpi .sub{font-size:.76rem;color:var(--muted);margin-top:2px}
-.kpi.verde .num{color:var(--accent)}
-.kpi::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:2px;
-  background:linear-gradient(90deg,var(--accent),transparent 70%);opacity:.6;
-}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{min-width:0;padding:13px 14px}
+.kpi.destacada{border-color:var(--text);background:var(--text);color:#fff}
+.kpi .tag{color:var(--muted);font-size:.77rem;font-weight:700;line-height:1.24}
+.kpi .num{margin-top:4px;font:700 clamp(1.15rem,2vw,1.68rem)/1.1 var(--font-display);letter-spacing:-.035em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi .sub{margin-top:4px;color:var(--muted);font-size:.73rem;line-height:1.3}
+.kpi.destacada .tag,.kpi.destacada .sub{color:#ccdaec}
+.kpi.destacada .num{color:#ffd678}
+.insight{display:flex;align-items:flex-start;gap:9px;margin-bottom:15px;padding:11px 13px;border:1px solid #d7e4f6;border-radius:12px;background:var(--accent-dim);font-size:.84rem}
+.insight svg{margin-top:2px;flex:none;color:var(--accent)}
 
-/* ---------- Tabs ---------- */
-.tabs{display:flex;gap:6px;margin-bottom:18px;border-bottom:1px solid var(--line);overflow-x:auto}
-.tab{
-  padding:10px 18px;background:none;border:none;color:var(--muted);
-  font-family:var(--font-display);font-weight:600;font-size:.9rem;cursor:pointer;
-  border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;
-  transition:color .15s;
-}
+.tabs{display:flex;gap:4px;margin-bottom:13px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.tab{flex:1;min-width:0;min-height:42px;padding:6px;border:1px solid transparent;border-radius:8px;background:none;color:var(--muted);font:700 .88rem/1.16 var(--font-display);cursor:pointer}
 .tab:hover{color:var(--text)}
-.tab.activa{color:var(--accent);border-bottom-color:var(--accent)}
+.tab.activa{border-color:var(--line);background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(22,38,61,.08)}
 .vista{display:none}
-.vista.activa{display:block;animation:aparecer .35s ease}
-@keyframes aparecer{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-
-/* ---------- Charts ---------- */
-.card{
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  padding:20px 22px;margin-bottom:18px;box-shadow:var(--shadow);
-}
-.card h3{
-  font-family:var(--font-display);font-size:1rem;font-weight:600;margin-bottom:2px;
-}
-.card .desc{font-size:.8rem;color:var(--muted);margin-bottom:14px}
-.chart-box{position:relative;width:100%}
-.chart-box svg{width:100%;height:auto;display:block}
+.vista.activa{display:block}
+.card{margin-bottom:14px;padding:15px}
+.card h3{font:700 1.03rem/1.2 var(--font-display)}
+.card .desc{margin:4px 0 10px;color:var(--muted);font-size:.79rem}
+.chart-box{position:relative;width:100%;min-width:0}
+.chart-box svg{display:block;width:100%;height:auto;overflow:visible}
 .tooltip{
-  position:absolute;pointer-events:none;z-index:10;
-  background:#1b2620;border:1px solid var(--line);border-radius:10px;
-  padding:9px 12px;font-size:.78rem;line-height:1.45;
-  box-shadow:0 8px 24px rgba(0,0,0,.45);
-  opacity:0;transition:opacity .12s;white-space:nowrap;
-  transform:translate(-50%,calc(-100% - 12px));
+  position:absolute;z-index:10;width:max-content;max-width:100%;pointer-events:none;padding:7px 9px;
+  color:#fff;background:var(--text);border-radius:9px;box-shadow:0 5px 14px rgba(22,38,61,.18);
+  opacity:0;font-size:.74rem;line-height:1.35;transform:translateY(calc(-100% - 8px));
 }
-.tooltip strong{font-family:var(--font-display);color:var(--accent)}
-.tooltip.azul strong{color:var(--blue)}
-.insight{
-  display:flex;gap:12px;align-items:flex-start;
-  background:var(--accent-dim);border:1px solid rgba(45,212,160,.3);
-  border-radius:var(--radius);padding:16px 18px;margin-bottom:18px;
-  font-size:.9rem;
-}
-.insight svg{flex:0 0 auto;margin-top:2px}
-.insight b{color:var(--accent)}
-
-/* ---------- Calendario ---------- */
-.cal-lista{display:flex;flex-direction:column}
-.cal-item{
-  display:grid;grid-template-columns:110px 1fr auto;gap:14px;align-items:center;
-  padding:13px 6px;border-bottom:1px solid var(--line);
-}
-.cal-item:last-child{border-bottom:none}
-@media(max-width:560px){.cal-item{grid-template-columns:86px 1fr;row-gap:4px}.cal-item .chip{grid-column:2}}
-.cal-fecha{font-family:var(--font-display);font-weight:600;font-size:.85rem}
-.cal-fecha small{display:block;color:var(--muted);font-weight:400;font-family:var(--font-body);font-size:.72rem}
-.cal-nom{font-weight:500;font-size:.9rem}
-.cal-nom small{display:block;color:var(--muted);font-size:.76rem;font-weight:400}
-.chip{
-  font-size:.7rem;font-weight:600;letter-spacing:.04em;
-  padding:4px 10px;border-radius:999px;white-space:nowrap;justify-self:end;
-}
-.chip.crianza{background:rgba(143,164,154,.14);color:var(--muted)}
-.chip.proxima{background:var(--accent-dim);color:var(--accent);border:1px solid rgba(45,212,160,.4)}
-.chip.prog{background:rgba(96,165,250,.12);color:var(--blue)}
-.nota{font-size:.76rem;color:var(--muted);margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
-
-/* ---------- Tabla ---------- */
-.tabla-scroll{overflow:auto;max-height:480px;border:1px solid var(--line);border-radius:12px}
-table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:680px}
-thead th{
-  position:sticky;top:0;background:var(--surface-2);
-  font-family:var(--font-display);font-weight:600;font-size:.72rem;
-  letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
-  padding:11px 12px;text-align:right;z-index:5;
-}
-thead th:first-child,tbody td:first-child{text-align:left}
-tbody td{padding:9px 12px;text-align:right;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
-tbody tr:nth-child(even){background:rgba(255,255,255,.015)}
-tbody tr:hover{background:var(--accent-dim)}
+.tooltip strong{color:#fbd47c}
+.tooltip.debajo{transform:translateY(8px)}
+.cal-item{display:grid;grid-template-columns:minmax(78px,110px) minmax(0,1fr) auto;gap:8px 12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.cal-item:last-child{border-bottom:0}
+.cal-fecha{font:700 .85rem/1.3 var(--font-display)}
+.cal-nom{font-size:.87rem;font-weight:700}
+.cal-item small{display:block;color:var(--muted);font:400 .74rem/1.38 var(--font-body)}
+.chip{padding:3px 8px;border-radius:99px;justify-self:start;font-size:.69rem;font-weight:700;white-space:nowrap}
+.chip.crianza{background:var(--surface-2);color:var(--muted)}
+.chip.proxima{background:var(--amber-dim);color:var(--amber-ink)}
+.chip.prog{background:var(--accent-dim);color:var(--accent)}
+.nota{margin-top:12px;padding-top:11px;border-top:1px dashed var(--line);color:var(--muted);font-size:.74rem}
+.tabla-scroll{max-width:100%;max-height:480px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;min-width:660px;border-collapse:separate;border-spacing:0;font-size:.78rem}
+thead th{position:sticky;top:0;z-index:2;padding:10px;background:var(--surface-2);color:var(--muted);font-weight:700;text-align:right}
+thead th:first-child,tbody td:first-child{position:sticky;left:0;text-align:left;white-space:nowrap}
+thead th:first-child{z-index:3}
+tbody td{padding:8px 10px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{background:var(--surface)}
+tbody tr:nth-child(even){background:#f8fafc}
+tbody td:first-child{background:inherit;border-right:1px solid var(--line)}
 td.neg{color:var(--bad)}
 td.pos{color:var(--accent)}
+.pie{max-width:720px;margin:0 auto;padding:0 16px 23px;color:var(--muted);font-size:.74rem;text-align:center}
 
-/* ---------- Popup demo ---------- */
 .overlay{
-  position:fixed;inset:0;z-index:100;display:none;
-  background:rgba(5,9,7,.78);backdrop-filter:blur(6px);
-  place-items:center;padding:20px;
+  position:fixed;inset:0;z-index:100;display:none;overflow:auto;
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background:rgba(15,26,44,.66);overscroll-behavior:contain;
 }
-.overlay.ver{display:grid;animation:aparecer .3s ease}
-.modal{
-  width:min(480px,100%);
-  background:linear-gradient(170deg,#142019,#0e1713);
-  border:1px solid rgba(45,212,160,.35);
-  border-radius:20px;padding:34px 30px;text-align:center;
-  box-shadow:0 30px 80px rgba(0,0,0,.6);
-}
-.modal .icono{
-  width:58px;height:58px;margin:0 auto 18px;border-radius:16px;
-  background:var(--accent-dim);border:1px solid rgba(45,212,160,.4);
-  display:grid;place-items:center;
-}
-.modal h4{
-  font-family:var(--font-display);font-size:1.35rem;font-weight:700;
-  letter-spacing:-.01em;line-height:1.25;margin-bottom:10px;
-}
-.modal p{color:var(--muted);font-size:.92rem;margin-bottom:20px}
-.modal ul{
-  list-style:none;text-align:left;margin:0 auto 24px;max-width:340px;
-  display:flex;flex-direction:column;gap:9px;font-size:.88rem;
-}
-.modal ul li{display:flex;gap:10px;align-items:flex-start}
-.modal ul li svg{flex:0 0 auto;margin-top:3px}
-.modal .botones{display:flex;flex-direction:column;gap:10px}
+.overlay.ver{display:flex}
+body.demo-finalizada{overflow:hidden}
+.modal{width:min(440px,100%);margin:auto;padding:clamp(17px,5vw,28px);border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 18px 60px rgba(7,15,28,.29)}
+.modal .estado{display:flex;align-items:center;gap:7px;margin-bottom:10px;color:var(--amber-ink);font-size:.78rem;font-weight:700}
+.modal .estado svg{padding:5px;border-radius:8px;background:var(--amber-dim)}
+.modal h2{font:700 clamp(1.26rem,5.4vw,1.7rem)/1.15 var(--font-display);letter-spacing:-.025em}
+.modal p{margin:7px 0 12px;color:var(--muted);font-size:.87rem}
+.modal p strong{color:var(--text)}
+.modal ul{display:grid;gap:6px;list-style:none;margin:0 0 15px;padding:0;font-size:.84rem}
+.modal li{display:flex;align-items:flex-start;gap:7px}
+.modal li svg{flex:none;margin-top:3px;color:var(--accent)}
+.modal .botones{display:grid;gap:6px}
 .modal a.btn{text-decoration:none}
-.modal .btn.fantasma{background:none;border-color:var(--line);color:var(--muted)}
-.modal .btn.fantasma:hover{color:var(--text);border-color:var(--muted)}
+.modal .btn.fantasma{border-color:transparent;color:var(--muted)}
 
-.pie{
-  text-align:center;color:var(--muted);font-size:.74rem;
-  padding:0 20px 36px;max-width:720px;margin:0 auto;
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:810px){
+  .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:'resumen' 'panel' 'contenido';gap:12px}
+  .panel summary{min-height:50px}
+  .topbar{padding-block:9px}
+  .kpi{padding:11px 12px}
+  .kpi .num{font-size:clamp(1.15rem,4.8vw,1.55rem)}
 }
+@media(max-width:480px){
+  .wrap{padding-inline:11px}
+  .topbar{gap:8px;padding-inline:11px}
+  .brand-mark{width:32px;height:32px;border-radius:8px}
+  .brand-mark svg{width:18px;height:18px}
+  .brand-txt .name{font-size:.93rem}
+  .brand-txt .kicker{font-size:.66rem}
+  .demo-pill{padding-inline:7px;font-size:.72rem}
+  .kpis{gap:8px}
+  .tab{font-size:.78rem}
+  .card{padding:12px}
+  .cal-item{grid-template-columns:77px minmax(0,1fr);row-gap:4px}
+  .cal-item .chip{grid-column:2}
+}
+@media(max-width:345px){.brand-mark{display:none}.panel-campos{padding:12px}.kpi .sub{font-size:.69rem}}
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div class="brand-mark" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none"><path d="M12 3c-1.5 0-2.6 1-3 2.2C7.6 5 6.4 5.6 6 7c-.4 1.3.2 2.4 1 3-1.8 1.6-3 4-3 6.5 0 .8.7 1.5 1.5 1.5h13c.8 0 1.5-.7 1.5-1.5 0-2.5-1.2-4.9-3-6.5.8-.6 1.4-1.7 1-3-.4-1.4-1.6-2-3-1.8-.4-1.2-1.5-2.2-3-2.2Z" stroke="#2dd4a0" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="2.2" stroke="#2dd4a0" stroke-width="1.6"/></svg>
+    <svg viewBox="0 0 24 24" fill="none"><path d="M12 3c-1.5 0-2.6 1-3 2.2C7.6 5 6.4 5.6 6 7c-.4 1.3.2 2.4 1 3-1.8 1.6-3 4-3 6.5 0 .8.7 1.5 1.5 1.5h13c.8 0 1.5-.7 1.5-1.5 0-2.5-1.2-4.9-3-6.5.8-.6 1.4-1.7 1-3-.4-1.4-1.6-2-3-1.8-.4-1.2-1.5-2.2-3-2.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="2.2" stroke="currentColor" stroke-width="1.6"/></svg>
   </div>
   <div class="brand-txt">
     <span class="kicker">Visión Pecuaria</span>
     <span class="name">Simulador de Parvada</span>
   </div>
   <div class="spacer"></div>
-  <div class="demo-pill"><span class="dot"></span><span>Demo · <span id="demoTiempo">2:30</span></span></div>
+  <div class="demo-pill"><span>Demo · <span id="demoTiempo">2:30</span></span></div>
 </header>
 
 <div class="wrap">
-
-  <!-- ============ PANEL DE ENTRADAS ============ -->
-  <aside class="panel">
-    <h2>Tu parvada</h2>
-
-    <div class="field">
-      <label>Número de aves <span class="val" id="valAves">500</span></label>
-      <input type="range" id="inAves" min="50" max="5000" step="50" value="500">
-    </div>
-
-    <div class="field">
-      <label>Línea genética</label>
-      <select id="inLinea">
-        <option value="hyline">Hy-Line Brown</option>
-        <option value="lohmann">Lohmann Brown</option>
-        <option value="isa">ISA Brown</option>
-        <option value="bovans">Bovans White</option>
-        <option value="criolla">Criolla mejorada</option>
-      </select>
-    </div>
-
-    <div class="grid2">
-      <div class="field">
-        <label>Fecha de alojamiento</label>
-        <input type="date" id="inFecha">
-      </div>
-      <div class="field">
-        <label>Edad al llegar (sem)</label>
-        <input type="number" id="inEdad" min="1" max="18" value="16">
-      </div>
-    </div>
-
-    <h2 style="margin-top:6px">Economía</h2>
-
-    <div class="grid2">
-      <div class="field">
-        <label>Huevo ($/kg)</label>
-        <input type="number" id="inPrecio" min="1" step="0.5" value="42">
-      </div>
-      <div class="field">
-        <label>Alimento ($/kg)</label>
-        <input type="number" id="inAlimento" min="1" step="0.1" value="9.8">
-      </div>
-      <div class="field">
-        <label>Pollita ($/ave)</label>
-        <input type="number" id="inPollita" min="0" step="5" value="145">
-      </div>
-      <div class="field">
-        <label>Mortalidad (%/mes)</label>
-        <input type="number" id="inMort" min="0" max="10" step="0.1" value="0.8">
-      </div>
-    </div>
-
-    <div class="field">
-      <label>Otros costos (% del alimento) <span class="val" id="valOtros">15%</span></label>
-      <input type="range" id="inOtros" min="0" max="50" step="1" value="15">
-    </div>
-
-    <div class="acciones">
-      <button class="btn primario bloqueable" id="btnGuardar">
-        <svg class="candado" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2"/></svg>
-        Guardar escenario
-      </button>
-      <button class="btn bloqueable" id="btnCopiar">
-        <svg class="candado" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2"/></svg>
-        Copiar resumen
-      </button>
-      <div class="aviso-copiado" id="avisoAccion"></div>
-    </div>
-  </aside>
-
-  <!-- ============ CONTENIDO ============ -->
-  <main>
+  <section class="resumen" aria-labelledby="resumenTitulo">
+    <h1 id="resumenTitulo">Proyección de tu parvada</h1>
+    <p>Estima producción, costos y ganancia con tus datos.</p>
     <div class="kpis">
-      <div class="kpi verde">
+      <div class="kpi destacada">
         <div class="tag">Ganancia a 12 meses</div>
         <div class="num" id="kGanancia">—</div>
         <div class="sub" id="kGananciaSub">proyección neta</div>
@@ -397,23 +246,99 @@ td.pos{color:var(--accent)}
         <div class="sub">ave alojada, ciclo completo</div>
       </div>
     </div>
+  </section>
 
+  <!-- ============ PANEL DE ENTRADAS ============ -->
+  <details class="panel" id="parametros" open>
+    <summary><span>Editar datos <small>Aves, costos y fecha de alojamiento</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+    <div class="panel-campos">
+    <h2>Parvada</h2>
+
+    <div class="field">
+      <label for="inAves">Número de aves <span class="val" id="valAves">500</span></label>
+      <input type="range" id="inAves" min="50" max="5000" step="50" value="500">
+    </div>
+
+    <div class="field">
+      <label for="inLinea">Línea genética</label>
+      <select id="inLinea">
+        <option value="hyline">Hy-Line Brown</option>
+        <option value="lohmann">Lohmann Brown</option>
+        <option value="isa">ISA Brown</option>
+        <option value="bovans">Bovans White</option>
+        <option value="criolla">Criolla mejorada</option>
+      </select>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="inFecha">Fecha de alojamiento</label>
+        <input type="date" id="inFecha">
+      </div>
+      <div class="field">
+        <label for="inEdad">Edad al llegar (sem)</label>
+        <input type="number" id="inEdad" min="1" max="18" value="16">
+      </div>
+    </div>
+
+    <h2>Economía</h2>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="inPrecio">Huevo ($/kg)</label>
+        <input type="number" id="inPrecio" min="1" step="0.5" value="42">
+      </div>
+      <div class="field">
+        <label for="inAlimento">Alimento ($/kg)</label>
+        <input type="number" id="inAlimento" min="1" step="0.1" value="9.8">
+      </div>
+      <div class="field">
+        <label for="inPollita">Pollita ($/ave)</label>
+        <input type="number" id="inPollita" min="0" step="5" value="145">
+      </div>
+      <div class="field">
+        <label for="inMort">Mortalidad (%/mes)</label>
+        <input type="number" id="inMort" min="0" max="10" step="0.1" value="0.8">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="inOtros">Otros costos (% del alimento) <span class="val" id="valOtros">15%</span></label>
+      <input type="range" id="inOtros" min="0" max="50" step="1" value="15">
+    </div>
+
+    <div class="acciones">
+      <button class="btn primario bloqueable" id="btnGuardar">
+        <svg class="candado" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2"/></svg>
+        Guardar escenario
+      </button>
+      <button class="btn bloqueable" id="btnCopiar">
+        <svg class="candado" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2"/></svg>
+        Copiar resumen
+      </button>
+      <div class="aviso-copiado" id="avisoAccion"></div>
+    </div>
+    </div>
+  </details>
+
+  <!-- ============ CONTENIDO ============ -->
+  <main class="contenido">
     <div class="insight" id="insight">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V18h6v-1.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2Z" stroke="#2dd4a0" stroke-width="1.8"/><path d="M10 21h4" stroke="#2dd4a0" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V18h6v-1.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2Z" stroke="currentColor" stroke-width="1.8"/><path d="M10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       <div id="insightTxt"></div>
     </div>
 
-    <nav class="tabs">
-      <button class="tab activa" data-v="proyeccion">Proyección</button>
-      <button class="tab" data-v="calendario">Calendario sanitario</button>
-      <button class="tab" data-v="tabla">Tabla semanal</button>
+    <nav class="tabs" aria-label="Vistas de la proyección">
+      <button class="tab activa" data-v="proyeccion" aria-pressed="true">Proyección</button>
+      <button class="tab" data-v="calendario" aria-pressed="false">Calendario sanitario</button>
+      <button class="tab" data-v="tabla" aria-pressed="false">Tabla semanal</button>
     </nav>
 
     <!-- Proyección -->
     <section class="vista activa" id="v-proyeccion">
       <div class="card">
         <h3>Curva de postura</h3>
-        <div class="desc">% de postura semanal según línea genética · pasa el cursor para ver el detalle</div>
+        <div class="desc">Toca o señala una semana para ver la postura y los huevos por día.</div>
         <div class="chart-box" id="chartPostura"></div>
       </div>
       <div class="card">
@@ -438,7 +363,7 @@ td.pos{color:var(--accent)}
       <div class="card">
         <h3>Detalle semana por semana</h3>
         <div class="desc">Todas las cifras de tu proyección, listas para revisar o copiar</div>
-        <div class="tabla-scroll">
+        <div class="tabla-scroll" tabindex="0" role="region" aria-label="Tabla semanal desplazable">
           <table>
             <thead>
               <tr><th>Semana</th><th>Aves</th><th>Postura</th><th>Huevos/sem</th><th>Ingreso</th><th>Alimento</th><th>Margen</th><th>Acumulado</th></tr>
@@ -454,21 +379,18 @@ td.pos{color:var(--accent)}
 <div class="pie">Proyección estimada con parámetros estándar de guías de manejo de líneas comerciales. Los resultados reales dependen del manejo, clima y mercado de tu granja.</div>
 
 <!-- ============ POPUP DEMO ============ -->
-<div class="overlay" id="overlayDemo">
+<div class="overlay" id="overlayDemo" role="dialog" aria-modal="true" aria-labelledby="demoTitulo">
   <div class="modal">
-    <div class="icono">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3 4 7v5c0 4.5 3.2 7.9 8 9 4.8-1.1 8-4.5 8-9V7l-8-4Z" stroke="#2dd4a0" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="#2dd4a0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
-    <h4>Esta herramienta está incluida en el curso</h4>
-    <p>Tu tiempo de prueba terminó. Al inscribirte al curso de <b style="color:var(--text)">Manejo de Gallinas de Postura</b> la usas sin límite, junto con:</p>
+    <div class="estado"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Prueba finalizada</div>
+    <h2 id="demoTitulo">Sigue simulando tu parvada</h2>
+    <p>El simulador completo está incluido en <strong>Manejo de Gallinas de Postura</strong>.</p>
     <ul>
-      <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 13 4 4L19 7" stroke="#2dd4a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>5 clases grabadas con acceso permanente</li>
-      <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 13 4 4L19 7" stroke="#2dd4a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Manual de Manejo Avícola y corrida financiera</li>
-      <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 13 4 4L19 7" stroke="#2dd4a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Formatos, checklists sanitarios y registros</li>
-      <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="m5 13 4 4L19 7" stroke="#2dd4a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Certificado con folio y QR verificable</li>
+      <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 13 4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>5 clases grabadas con acceso permanente</li>
+      <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 13 4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Manual avícola, corrida financiera y formatos</li>
+      <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 13 4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Certificado con folio y QR verificable</li>
     </ul>
     <div class="botones">
-      <a class="btn primario" target="_top" href="gallinas-de-postura.html#inscribete">Registrarme al curso</a>
+      <a class="btn primario" id="enlaceCurso" target="_top" href="gallinas-de-postura.html#inscribete">Registrarme al curso</a>
       <a class="btn fantasma" target="_top" href="https://www.visionpecuariamx.com/">Regresar al inicio</a>
     </div>
   </div>
@@ -570,9 +492,10 @@ function cfg(){
 
 /* ================= CHARTS (SVG) ================= */
 function dibujarLinea(cont, datos, opts){
-  const esMovil = window.innerWidth < 560;
-  const W = 760, H = esMovil ? 300 : 320;
-  const m = {t: 26, r: 18, b: 34, l: opts.money ? 64 : 44};
+  const W = Math.max(248, cont.clientWidth || 300);
+  const compacta = W < 420;
+  const H = compacta ? 186 : Math.min(298, Math.round(W * .46));
+  const m = {t: 31, r: compacta ? 10 : 16, b: 40, l: opts.money ? 52 : 39};
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
   const xs = datos.map(d => d.x), ys = datos.map(d => d.y);
   const xMin = Math.min(...xs), xMax = Math.max(...xs);
@@ -590,18 +513,18 @@ function dibujarLinea(cont, datos, opts){
   for (let i = 0; i <= ticksY; i++){
     const v = yMin + (yMax - yMin) * i / ticksY;
     const y = Y(v);
-    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="#223029" stroke-width="1"/>`;
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`;
     const lbl = opts.money ? '$' + abreviar(v) : Math.round(v) + (opts.pct ? '%' : '');
-    s += `<text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#8fa49a">${lbl}</text>`;
+    s += `<text x="${m.l - 7}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${lbl}</text>`;
   }
-  // Ticks X cada ~10 semanas
-  for (let w = Math.ceil(xMin / 10) * 10; w <= xMax; w += 10){
-    s += `<text x="${X(w)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#8fa49a">${w}</text>`;
+  const pasoX = compacta ? 20 : 10;
+  for (let w = Math.ceil(xMin / pasoX) * pasoX; w <= xMax; w += pasoX){
+    s += `<text x="${X(w)}" y="${H - 22}" text-anchor="middle" font-size="11" fill="var(--muted)">${w}</text>`;
   }
-  s += `<text x="${W - m.r}" y="${H - 10}" text-anchor="end" font-size="10" fill="#5f7268">semana de edad</text>`;
+  s += `<text x="${W - m.r}" y="${H - 5}" text-anchor="end" font-size="11" fill="var(--muted)">semana de edad</text>`;
   // Línea de cero (si aplica)
   if (yMin < 0){
-    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#8fa49a" stroke-width="1" stroke-dasharray="4 4"/>`;
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4"/>`;
   }
   // Path
   const puntos = datos.map(d => [X(d.x), Y(d.y)]);
@@ -616,20 +539,20 @@ function dibujarLinea(cont, datos, opts){
   // Marcadores especiales
   (opts.marcas || []).forEach(mk => {
     const x = X(mk.x), y = Y(mk.y);
-    s += `<circle cx="${x}" cy="${y}" r="5" fill="${mk.color || opts.color}" stroke="#111a15" stroke-width="2"/>`;
+    s += `<circle cx="${x}" cy="${y}" r="5" fill="${mk.color || opts.color}" stroke="var(--surface)" stroke-width="2"/>`;
     const anchor = mk.x > (xMin + xMax) / 2 ? 'end' : 'start';
     const dx = anchor === 'end' ? -10 : 10;
     s += `<text x="${x + dx}" y="${y + (mk.abajo ? 18 : -10)}" text-anchor="${anchor}" font-size="11.5" font-weight="600" fill="${mk.color || opts.color}" font-family="Space Grotesk">${mk.txt}</text>`;
   });
   // Capa hover
-  s += `<circle class="punto-hover" r="4.5" fill="${opts.color}" stroke="#111a15" stroke-width="2" style="opacity:0"/>`;
-  s += `<line class="cruz" y1="${m.t}" y2="${m.t + ih}" stroke="#8fa49a" stroke-width="1" stroke-dasharray="3 3" style="opacity:0"/>`;
+  s += `<circle class="punto-hover" r="4.5" fill="${opts.color}" stroke="var(--surface)" stroke-width="2" style="opacity:0"/>`;
+  s += `<line class="cruz" y1="${m.t}" y2="${m.t + ih}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" style="opacity:0"/>`;
   s += `<rect class="zona" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>`;
-  s += `</svg><div class="tooltip ${opts.money ? 'azul' : ''}"></div>`;
+  s += `</svg><div class="tooltip"></div>`;
   cont.innerHTML = s;
 
   // Animación de trazado (si el navegador lo soporta)
-  try {
+  if (opts.animar && !matchMedia('(prefers-reduced-motion: reduce)').matches){
     const path = cont.querySelector('.trazo');
     const len = path.getTotalLength();
     path.style.strokeDasharray = len;
@@ -638,7 +561,7 @@ function dibujarLinea(cont, datos, opts){
     path.style.transition = 'stroke-dashoffset 1.1s ease';
     path.style.strokeDashoffset = '0';
     setTimeout(() => { path.style.strokeDasharray = 'none'; }, 1200);
-  } catch(e){}
+  }
 
   // Interacción
   const svg = cont.querySelector('svg');
@@ -657,8 +580,10 @@ function dibujarLinea(cont, datos, opts){
     dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.style.opacity = 1;
     cruz.setAttribute('x1', cx); cruz.setAttribute('x2', cx); cruz.style.opacity = .6;
     tip.innerHTML = opts.tooltip(cerca);
-    tip.style.left = (cx / W * r.width) + 'px';
-    tip.style.top = (cy / H * r.height) + 'px';
+    const xPx = cx / W * r.width, yPx = cy / H * r.height;
+    tip.style.left = Math.max(0, Math.min(xPx - tip.offsetWidth / 2, r.width - tip.offsetWidth)) + 'px';
+    tip.style.top = yPx + 'px';
+    tip.classList.toggle('debajo', yPx < tip.offsetHeight + 8);
     tip.style.opacity = 1;
   }
   function salir(){ tip.style.opacity = 0; dot.style.opacity = 0; cruz.style.opacity = 0; }
@@ -666,7 +591,7 @@ function dibujarLinea(cont, datos, opts){
   zona.addEventListener('touchstart', mover, {passive:true});
   zona.addEventListener('touchmove', mover, {passive:true});
   zona.addEventListener('mouseleave', salir);
-  zona.addEventListener('touchend', salir);
+  zona.addEventListener('touchcancel', salir);
 }
 function abreviar(v){
   const a = Math.abs(v);
@@ -727,52 +652,17 @@ function pintarCalendario(){
 }
 
 /* ================= RENDER PRINCIPAL ================= */
-let primeraVez = true;
-function animarNumero(el, destino, formatear){
-  if (!primeraVez){ el.textContent = formatear(destino); return; }
-  const dur = 900, ini = performance.now();
-  function paso(t){
-    const p = Math.min(1, (t - ini) / dur);
-    const e = 1 - Math.pow(1 - p, 3);
-    el.textContent = formatear(destino * e);
-    if (p < 1) requestAnimationFrame(paso);
-  }
-  requestAnimationFrame(paso);
-}
+let proyeccionActual, anchoGraficas = 0;
 
-function render(){
-  const c = cfg();
-  const r = simular(c);
-  const L = LINEAS[c.linea];
-
-  // KPIs
-  animarNumero($('kGanancia'), r.gan12m, v => fmtMX.format(v));
-  $('kGananciaSub').textContent = c.aves + ' aves · ' + L.nombre;
-  if (r.eqSem){
-    $('kEquilibrio').textContent = 'Sem ' + r.eqSem;
-    $('kEquilibrioSub').textContent = fmtFecha(fechaDeSemana(r.eqSem));
-  } else {
-    $('kEquilibrio').textContent = '—';
-    $('kEquilibrioSub').textContent = 'no se recupera en este ciclo';
-  }
-  $('kCosto').textContent = '$' + r.costoHuevo.toFixed(2);
-  const precioPorHuevo = c.precioHuevo * (L.huevoMax * 0.93) / 1000;
-  $('kCostoSub').textContent = 'vendes a ≈ $' + precioPorHuevo.toFixed(2) + ' c/u';
-  animarNumero($('kHuevos'), r.huevosAve, v => fmtN.format(Math.round(v)));
-
-  // Insight
-  const picoFecha = fmtFecha(fechaDeSemana(r.semPicoReal));
-  let txt = `Tu parvada de <b>${fmtN.format(c.aves)} aves ${L.nombre}</b> alcanza su pico de <b>${r.picoPct.toFixed(1)}%</b> de postura en la <b>semana ${r.semPicoReal}</b> (${picoFecha}). `;
-  txt += r.eqSem
-    ? `Recuperas tu inversión en la <b>semana ${r.eqSem}</b> y cierras el ciclo con <b>${fmtMX.format(r.acumFinal)}</b> de ganancia acumulada.`
-    : `Con estos precios el ciclo <b>no alcanza punto de equilibrio</b>: revisa precio de venta o costo de alimento.`;
-  $('insightTxt').innerHTML = txt;
-
+function pintarGraficas(r, animar = false){
+  const ancho = $('v-proyeccion').clientWidth;
+  if (!ancho) return;
+  anchoGraficas = ancho;
   // Chart postura
   dibujarLinea($('chartPostura'),
     r.rows.map(d => ({x: d.w, y: d.pct, extra: d})),
     {
-      id: 'post', color: '#2dd4a0', pct: true, desdeCero: true, area: true,
+      id: 'post', color: '#23518b', pct: true, desdeCero: true, area: true, animar,
       aria: 'Curva de postura semanal',
       marcas: [{x: r.semPicoReal, y: r.picoPct, txt: 'Pico ' + r.picoPct.toFixed(1) + '%'}],
       tooltip: d => `<strong>Semana ${d.x}</strong> · ${fmtFecha(fechaDeSemana(d.x))}<br>
@@ -784,20 +674,52 @@ function render(){
   const marcasG = [];
   if (r.eqSem){
     const fe = r.rows.find(d => d.w === r.eqSem);
-    marcasG.push({x: r.eqSem, y: fe.acum, txt: 'Equilibrio · sem ' + r.eqSem, color: '#60a5fa', abajo: true});
+    marcasG.push({x: r.eqSem, y: fe.acum, txt: 'Equilibrio · sem ' + r.eqSem, color: '#94601e', abajo: true});
   }
   const ult = r.rows[r.rows.length - 1];
-  marcasG.push({x: ult.w, y: ult.acum, txt: fmtMX.format(ult.acum), color: '#60a5fa'});
+  marcasG.push({x: ult.w, y: ult.acum, txt: fmtMX.format(ult.acum), color: '#94601e'});
   dibujarLinea($('chartGanancia'),
     r.rows.map(d => ({x: d.w, y: d.acum, extra: d})),
     {
-      id: 'gan', color: '#60a5fa', money: true, desdeCero: false, area: true,
+      id: 'gan', color: '#94601e', money: true, desdeCero: false, area: true, animar,
       aria: 'Ganancia acumulada por semana',
       marcas: marcasG,
       tooltip: d => `<strong>Semana ${d.x}</strong> · ${fmtFecha(fechaDeSemana(d.x))}<br>
         Acumulado: <strong>${fmtMX.format(d.y)}</strong><br>
         Margen de la semana: ${fmtMX.format(d.extra.margen)}`
     });
+}
+
+function render(){
+  const c = cfg();
+  const r = simular(c);
+  const L = LINEAS[c.linea];
+
+  // KPIs
+  $('kGanancia').textContent = fmtMX.format(r.gan12m);
+  $('kGananciaSub').textContent = c.aves + ' aves · ' + L.nombre;
+  if (r.eqSem){
+    $('kEquilibrio').textContent = 'Sem ' + r.eqSem;
+    $('kEquilibrioSub').textContent = fmtFecha(fechaDeSemana(r.eqSem));
+  } else {
+    $('kEquilibrio').textContent = '—';
+    $('kEquilibrioSub').textContent = 'no se recupera en este ciclo';
+  }
+  $('kCosto').textContent = '$' + r.costoHuevo.toFixed(2);
+  const precioPorHuevo = c.precioHuevo * (L.huevoMax * 0.93) / 1000;
+  $('kCostoSub').textContent = 'vendes a ≈ $' + precioPorHuevo.toFixed(2) + ' c/u';
+  $('kHuevos').textContent = fmtN.format(Math.round(r.huevosAve));
+
+  // Insight
+  const picoFecha = fmtFecha(fechaDeSemana(r.semPicoReal));
+  let txt = `Tu parvada de <b>${fmtN.format(c.aves)} aves ${L.nombre}</b> alcanza su pico de <b>${r.picoPct.toFixed(1)}%</b> de postura en la <b>semana ${r.semPicoReal}</b> (${picoFecha}). `;
+  txt += r.eqSem
+    ? `Recuperas tu inversión en la <b>semana ${r.eqSem}</b> y cierras el ciclo con <b>${fmtMX.format(r.acumFinal)}</b> de ganancia acumulada.`
+    : `Con estos precios el ciclo <b>no alcanza punto de equilibrio</b>: revisa precio de venta o costo de alimento.`;
+  $('insightTxt').innerHTML = txt;
+
+  proyeccionActual = r;
+  pintarGraficas(r, !anchoGraficas);
 
   // Tabla
   $('tbody').innerHTML = r.rows.map(d => `<tr>
@@ -812,7 +734,6 @@ function render(){
   </tr>`).join('');
 
   pintarCalendario();
-  primeraVez = false;
 }
 
 /* ================= EVENTOS ================= */
@@ -825,10 +746,13 @@ function render(){
 });
 document.querySelectorAll('.tab').forEach(t => {
   t.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(x => x.classList.remove('activa'));
+    document.querySelectorAll('.tab').forEach(x => {
+      x.classList.toggle('activa', x === t);
+      x.setAttribute('aria-pressed', x === t ? 'true' : 'false');
+    });
     document.querySelectorAll('.vista').forEach(x => x.classList.remove('activa'));
-    t.classList.add('activa');
     $('v-' + t.dataset.v).classList.add('activa');
+    if (t.dataset.v === 'proyeccion') pintarGraficas(proyeccionActual);
   });
 });
 
@@ -867,11 +791,24 @@ const DEMO_SEG = 150;
 let demoEmbebido = false;
 try { demoEmbebido = !!(window.frameElement && window.frameElement.dataset.demo === '1'); } catch(e){}
 const esDemo = demoEmbebido || location.hash === '#demo' || /[?&]demo=1/.test(location.search);
+if (demoEmbebido){
+  $('enlaceCurso').addEventListener('click', ev => {
+    ev.preventDefault();
+    window.parent.postMessage('vp-parvada-inscripcion', window.parent.location.origin);
+  });
+}
+function mostrarFinDemo(){
+  $('demoTiempo').textContent = '0:00';
+  document.body.classList.add('demo-finalizada');
+  document.querySelectorAll('.topbar, .wrap, .pie').forEach(el => { el.inert = true; });
+  $('overlayDemo').classList.add('ver');
+  $('enlaceCurso').focus({preventScroll:true});
+}
 function activarDemo(){
   document.body.classList.add('demo');
   let usado = false;
   try { usado = localStorage.getItem('vp_simulador_demo_fin') === '1'; } catch(e){}
-  if (usado){ $('overlayDemo').classList.add('ver'); return; }
+  if (usado){ mostrarFinDemo(); return; }
   let rest = DEMO_SEG;
   const tictac = setInterval(() => {
     rest--;
@@ -880,13 +817,14 @@ function activarDemo(){
     if (rest <= 0){
       clearInterval(tictac);
       try { localStorage.setItem('vp_simulador_demo_fin', '1'); } catch(e){}
-      $('overlayDemo').classList.add('ver');
+      mostrarFinDemo();
     }
   }, 1000);
 }
 
 /* ================= ARRANQUE ================= */
 (function init(){
+  $('parametros').open = matchMedia('(min-width:811px)').matches;
   const hoy = new Date();
   $('inFecha').value = hoy.toISOString().slice(0, 10);
   if (!esDemo){
@@ -903,6 +841,11 @@ function activarDemo(){
   $('valAves').textContent = fmtN.format(+$('inAves').value);
   $('valOtros').textContent = $('inOtros').value + '%';
   render();
+  if ('ResizeObserver' in window){
+    new ResizeObserver(([entry]) => {
+      if (Math.round(entry.contentRect.width) !== anchoGraficas) pintarGraficas(proyeccionActual);
+    }).observe($('v-proyeccion'));
+  }
   if (esDemo) activarDemo();
 })();
 /*JS-END*/
