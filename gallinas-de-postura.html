@@ -1838,117 +1838,138 @@
 
 <!-- ============ HERRAMIENTA DEL CURSO ============ -->
 <style>
-  .herr-section{padding:46px 0;background:var(--blanco);}
+  .herr-section,.herr-overlay{
+    --herr-ink:#16263d;--herr-muted:#4c5e74;--herr-bg:#f5f7fb;
+    --herr-line:#dce4ef;--herr-amber:#f5bc48;
+    color:var(--herr-ink);
+  }
+  .herr-section{padding:36px 0;background:var(--blanco);}
   .herr-card{
-    display:grid;grid-template-columns:1fr 250px;gap:28px;align-items:center;
-    background:var(--blanco);border:1px solid rgba(46,125,50,.22);border-radius:18px;
-    padding:28px 30px;
-    box-shadow:0 16px 38px -20px rgba(16,32,21,.22);
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,270px);
+    grid-template-areas:'info graph' 'cta graph';align-items:center;gap:16px 30px;
+    background:var(--herr-bg);border:1px solid var(--herr-line);border-radius:22px;
+    padding:24px 28px;box-shadow:0 18px 34px -28px #16263d55;
   }
+  .herr-info{grid-area:info;min-width:0;}
   .herr-tag{
-    display:inline-flex;align-items:center;gap:7px;
-    font-family:'Archivo',sans-serif;font-weight:800;font-size:.68rem;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--base);background:var(--crema);
-    border:1px solid rgba(46,125,50,.25);padding:6px 12px;border-radius:999px;margin-bottom:10px;
+    display:inline-block;color:#6c4a08;background:#fbecd0;border-radius:6px;
+    font-weight:700;font-size:.74rem;line-height:1.3;padding:4px 8px;margin-bottom:8px;
   }
-  .herr-tag svg{width:12px;height:12px;}
-  .herr-info h3{font-size:clamp(1.35rem,2.6vw,1.7rem);color:var(--ink);font-weight:900;margin-bottom:6px;}
-  .herr-info p{color:var(--ink-soft);font-size:.95rem;line-height:1.55;margin-bottom:16px;max-width:430px;}
-  .herr-cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
-  .herr-cta .btn{padding:14px 26px;font-size:.98rem;}
-  .herr-mini{display:inline-flex;align-items:center;gap:6px;color:var(--ink-soft);font-size:.78rem;font-weight:600;}
-  .herr-mini svg{width:13px;height:13px;}
+  .herr-info h3{font:800 clamp(1.36rem,2.7vw,1.9rem)/1.08 'Archivo',sans-serif;letter-spacing:-.035em;margin:0 0 6px;}
+  .herr-info p{color:var(--herr-muted);font-size:.94rem;line-height:1.45;margin:0;}
+  .herr-cta{grid-area:cta;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;}
+  .herr-abrir{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    min-height:44px;padding:10px 16px;border:1px solid transparent;border-radius:10px;
+    background:var(--herr-amber);color:var(--herr-ink);font:750 .92rem/1.2 'Inter',sans-serif;cursor:pointer;
+  }
+  .herr-abrir:hover{background:#f7c968;}
+  .herr-abrir svg,.herr-volver svg{width:16px;height:16px;flex:none;}
+  .herr-abrir:focus-visible,.herr-volver:focus-visible{outline:2px solid #315783;outline-offset:3px;}
+  .herr-mini{color:var(--herr-muted);font-size:.76rem;font-weight:600;line-height:1.25;}
   .herr-grafica{
-    background:linear-gradient(170deg,#f4faf4,var(--crema));
-    border:1px solid rgba(46,125,50,.16);border-radius:14px;padding:16px 14px 10px;
+    grid-area:graph;min-width:0;background:#fff;border:1px solid var(--herr-line);
+    border-radius:14px;padding:12px 14px 9px;
   }
-  .herr-grafica svg{width:100%;height:auto;display:block;}
+  .herr-grafica span{display:block;color:var(--herr-muted);font-size:.73rem;line-height:1.25;}
+  .herr-grafica strong{display:block;font:800 1.35rem/1.15 'Archivo',sans-serif;margin-top:2px;}
+  .herr-grafica svg{width:100%;height:auto;display:block;margin-top:5px;}
   @media(max-width:700px){
-    .herr-section{padding:34px 0;}
-    .herr-card{grid-template-columns:1fr;gap:16px;padding:22px 18px;}
-    .herr-grafica{padding:12px 10px 6px;}
-    .herr-cta{flex-direction:column;align-items:stretch;gap:8px;}
-    .herr-cta .btn{width:100%;}
-    .herr-mini{justify-content:center;}
+    .herr-section{padding:24px 0;}
+    .herr-card{
+      grid-template-columns:minmax(0,1fr) minmax(94px,34%);grid-template-areas:'info graph' 'cta cta';
+      gap:12px 10px;padding:14px;border-radius:16px;
+    }
+    .herr-tag{font-size:.67rem;margin-bottom:6px;}
+    .herr-info h3{font-size:clamp(1.12rem,5.2vw,1.45rem);margin-bottom:5px;}
+    .herr-info p{font-size:.81rem;line-height:1.38;}
+    .herr-grafica{padding:8px 8px 6px;border-radius:10px;}
+    .herr-grafica span{font-size:.64rem;}
+    .herr-grafica strong{font-size:1.12rem;}
+    .herr-cta{display:grid;gap:6px;text-align:center;}
+    .herr-abrir{width:100%;}
   }
   .herr-overlay{
-    position:fixed;inset:0;z-index:2147483647;background:#0b120f;
-    display:flex;flex-direction:column;height:100dvh;
+    position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;
+    margin:0;padding:0 0 env(safe-area-inset-bottom);border:0;overflow:hidden;background:var(--herr-bg);
   }
-  .herr-overlay[hidden]{display:none;}
+  .herr-overlay[open]{display:flex;flex-direction:column;}
+  .herr-overlay::backdrop{background:var(--herr-ink);}
   .herr-topbar{
-    display:flex;align-items:center;gap:14px;padding:12px 16px;
-    padding-top:calc(12px + env(safe-area-inset-top));
-    background:#0b120f;border-bottom:1px solid rgba(255,255,255,.08);
-    color:rgba(255,255,255,.65);font-family:'Archivo',sans-serif;font-size:.85rem;font-weight:700;
+    display:flex;flex:none;align-items:center;justify-content:space-between;gap:10px;
+    padding:calc(6px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));
+    background:#fff;border-bottom:1px solid var(--herr-line);
   }
+  .herr-titulo{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:750 .9rem/1.25 'Archivo',sans-serif;}
   .herr-volver{
-    display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;
-    background:rgba(76,175,80,.14);border:1px solid rgba(76,175,80,.45);color:#7ee29b;
-    font-family:'Archivo',sans-serif;font-weight:800;font-size:.85rem;cursor:pointer;
+    display:inline-flex;flex:none;align-items:center;gap:5px;min-height:44px;padding:6px 10px;border-radius:8px;
+    background:var(--herr-bg);border:1px solid var(--herr-line);color:var(--herr-ink);
+    white-space:nowrap;font:700 .79rem/1.2 'Inter',sans-serif;cursor:pointer;
   }
-  .herr-volver:hover{background:rgba(76,175,80,.25);}
-  .herr-overlay iframe{flex:1;width:100%;border:0;background:#0b120f;}
+  .herr-volver:hover{background:#e8edf5;}
+  .herr-overlay iframe{
+    flex:1 1 0;min-height:0;width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+    margin-inline:env(safe-area-inset-left) env(safe-area-inset-right);border:0;background:var(--herr-bg);
+  }
   .herr-estado{
-    flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-    color:rgba(255,255,255,.7);font-family:'Inter',sans-serif;font-size:.95rem;text-align:center;padding:24px;
+    flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    color:var(--herr-muted);font-family:'Inter',sans-serif;font-size:.95rem;text-align:center;padding:24px;
   }
   .herr-estado.ver{display:flex;}
   .herr-spinner{
-    width:34px;height:34px;border-radius:50%;border:3px solid rgba(76,175,80,.2);
-    border-top-color:#4caf50;animation:herrGiro .8s linear infinite;
+    width:34px;height:34px;border-radius:50%;border:3px solid var(--herr-line);
+    border-top-color:#8a5b11;animation:herrGiro .8s linear infinite;
   }
   @keyframes herrGiro{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.herr-spinner{animation:none;}}
 </style>
 <section class="herr-section" id="herramienta" aria-label="Herramienta incluida en el curso">
   <div class="wrap">
     <div class="herr-card">
       <div class="herr-info">
-        <span class="herr-tag">
-          <svg viewBox="0 0 24 24" fill="none"><path d="m5 13 4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Herramienta incluida
-        </span>
+        <span class="herr-tag">Incluido en el curso</span>
         <h3>Simulador de Parvada</h3>
-        <p>Calcula cu&aacute;nto ganar&aacute; tu parvada antes de invertir: postura, costos, punto de equilibrio y tu calendario de vacunaci&oacute;n.</p>
-        <div class="herr-cta">
-          <button class="btn btn-fire herr-abrir" type="button">Probar la herramienta gratis</button>
-          <span class="herr-mini">
-            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            Demo de 2:30 &middot; sin registro
-          </span>
-        </div>
+        <p>Proyecta postura, costos y punto de equilibrio.</p>
       </div>
-      <div class="herr-grafica" aria-hidden="true">
-        <svg viewBox="0 0 250 130" fill="none">
-          <line x1="8" y1="104" x2="242" y2="104" stroke="rgba(46,125,50,.2)"/>
-          <line x1="8" y1="66" x2="242" y2="66" stroke="rgba(46,125,50,.1)"/>
-          <line x1="8" y1="28" x2="242" y2="28" stroke="rgba(46,125,50,.1)"/>
-          <path d="M8 104 C34 102 44 48 72 34 C94 23 140 20 176 23 C206 26 228 30 242 34 L242 104 L8 104 Z" fill="url(#herrGradV3)"/>
-          <path d="M8 104 C34 102 44 48 72 34 C94 23 140 20 176 23 C206 26 228 30 242 34" stroke="#2e7d32" stroke-width="3" stroke-linecap="round"/>
-          <defs><linearGradient id="herrGradV3" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#2e7d32" stop-opacity=".22"/>
-            <stop offset="1" stop-color="#2e7d32" stop-opacity="0"/>
+      <div class="herr-grafica">
+        <span>Pico estimado</span>
+        <strong>95.8%</strong>
+        <svg viewBox="0 0 250 82" fill="none" aria-hidden="true" focusable="false">
+          <defs><linearGradient id="herrGradV4" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f5bc48" stop-opacity=".30"/>
+            <stop offset="1" stop-color="#f5bc48" stop-opacity=".06"/>
           </linearGradient></defs>
-          <circle cx="150" cy="21" r="5" fill="#2e7d32" stroke="#fff" stroke-width="2"/>
-          <text x="150" y="9" text-anchor="middle" font-size="10.5" font-weight="800" fill="#2e7d32" font-family="Archivo,sans-serif">Pico 95.8%</text>
-          <text x="242" y="121" text-anchor="end" font-size="8.5" fill="#4f6656" font-family="Inter,sans-serif">semana de edad</text>
+          <path d="M5 76H245 M5 49H245 M5 22H245" stroke="#e3e9f2"/>
+          <path d="M5 76 C30 75 46 31 76 19 C99 10 127 9 148 9 C183 9 219 16 245 23 L245 76 Z" fill="url(#herrGradV4)"/>
+          <path d="M5 76 C30 75 46 31 76 19 C99 10 127 9 148 9 C183 9 219 16 245 23" stroke="#314b6e" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+          <circle cx="148" cy="9" r="5" fill="#f5bc48" stroke="#16263d" stroke-width="2"/>
         </svg>
+      </div>
+      <div class="herr-cta">
+        <button class="herr-abrir" type="button" aria-haspopup="dialog">
+          Probar gratis
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+        </button>
+        <span class="herr-mini">2:30 min de prueba &middot; sin registro</span>
       </div>
     </div>
   </div>
 </section>
 
-<div class="herr-overlay" id="herrOverlay" hidden>
+<dialog class="herr-overlay" id="herrOverlay" aria-label="Simulador de Parvada">
   <div class="herr-topbar">
-    <button class="herr-volver" id="herrVolver" type="button">&#8592; Volver al curso</button>
-    <span>Simulador de Parvada &middot; Versi&oacute;n de prueba</span>
+    <button class="herr-volver" id="herrVolver" type="button" autofocus>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5m6 6-6-6 6-6"/></svg>
+      Volver al curso
+    </button>
+    <span class="herr-titulo">Vista de prueba</span>
   </div>
   <div class="herr-estado" id="herrEstado">
-    <div class="herr-spinner" id="herrSpinner"></div>
-    <span id="herrEstadoTxt">Cargando el simulador&hellip;</span>
+    <div class="herr-spinner" id="herrSpinner" aria-hidden="true"></div>
+    <span id="herrEstadoTxt" role="status">Cargando el simulador&hellip;</span>
   </div>
   <iframe id="herrFrame" title="Simulador de Parvada" data-demo="1" style="display:none"></iframe>
-</div>
+</dialog>
 
 <script>
 (function(){
@@ -1962,9 +1983,9 @@
   if (!overlay || !abrir) return;
   var FUENTES = [
     'herramienta-gallinas.html',
-    'https://cdn.jsdelivr.net/gh/teccapitalweb/VISIONPECUARIA2@2c8d64022e57f4f22b9262bdb2603651c12f3f1a/herramienta-gallinas.html'
+    'https://cdn.jsdelivr.net/gh/teccapitalweb/VISIONPECUARIA2@32153b57020ecc81dceafabd7545a79c4f404365/herramienta-gallinas.html'
   ];
-  var cargado = false, cargando = false;
+  var cargado = false, cargando = false, overflowPrevio = '';
 
   function intentar(i){
     if (i >= FUENTES.length){
@@ -1999,13 +2020,23 @@
     intentar(0);
   }
   abrir.addEventListener('click', function(){
-    overlay.hidden = false;
+    overflowPrevio = document.body.style.overflow;
+    overlay.showModal();
     document.body.style.overflow = 'hidden';
     cargar();
   });
   volver.addEventListener('click', function(){
-    overlay.hidden = true;
-    document.body.style.overflow = '';
+    overlay.close();
+  });
+  window.addEventListener('message', function(ev){
+    if (ev.origin !== window.location.origin || ev.source !== frame.contentWindow || ev.data !== 'vp-parvada-inscripcion' || !overlay.open) return;
+    overlay.close();
+    window.location.hash = 'inscribete';
+    document.getElementById('inscribete')?.scrollIntoView({block:'start'});
+  });
+  overlay.addEventListener('close', function(){
+    document.body.style.overflow = overflowPrevio;
+    abrir.focus({preventScroll:true});
   });
 })();
 </script>

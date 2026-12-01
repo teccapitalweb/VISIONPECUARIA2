@@ -733,7 +733,7 @@ const HERRAMIENTAS = {
     desc: 'Proyecta la postura semana a semana, costos, punto de equilibrio y el calendario de vacunación de tu parvada con tus propios números.',
     fuentes: [
       '/herramienta-gallinas.html',
-      'https://cdn.jsdelivr.net/gh/teccapitalweb/VISIONPECUARIA2@2c8d64022e57f4f22b9262bdb2603651c12f3f1a/herramienta-gallinas.html'
+      'https://cdn.jsdelivr.net/gh/teccapitalweb/VISIONPECUARIA2@32153b57020ecc81dceafabd7545a79c4f404365/herramienta-gallinas.html'
     ],
     marca: 'id="inAves"'
   }]
@@ -776,10 +776,12 @@ function abrirHerramienta(h) {
       ov.querySelector('#herr-ov-estado').style.display = '';
     });
   }
+  ov.dataset.herramienta = h.id;
   ov.hidden = false;
   document.body.style.overflow = 'hidden';
   ov.querySelector('#herr-ov-titulo').textContent = h.nombre;
   const frame = ov.querySelector('#herr-ov-frame');
+  frame.title = h.nombre;
   const est = ov.querySelector('#herr-ov-estado');
   const txt = ov.querySelector('#herr-ov-txt');
   est.style.display = ''; txt.textContent = 'Cargando…';
