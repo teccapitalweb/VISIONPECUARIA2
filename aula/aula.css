@@ -363,3 +363,17 @@ body.material-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ─── Herramientas ─────────────────────────────────────────────────────── */
+.herrtool{display:flex;flex-direction:column;align-items:flex-start;gap:10px;}
+.herrtool__chip{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--verde,#2e7d32);background:rgba(46,125,50,.1);border:1px solid rgba(46,125,50,.25);padding:5px 10px;border-radius:999px;}
+.herrtool__chip svg{width:13px;height:13px;}
+.herrtool p{flex:1;}
+#herr-ov{position:fixed;inset:0;z-index:2147483647;background:#0b120f;display:flex;flex-direction:column;height:100dvh;}
+#herr-ov[hidden]{display:none;}
+.herr-ov__bar{display:flex;align-items:center;gap:14px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));background:#0b120f;border-bottom:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.7);font-weight:700;font-size:.88rem;}
+.herr-ov__bar .btn{color:#7ee29b;border-color:rgba(76,175,80,.45);}
+#herr-ov iframe{flex:1;width:100%;border:0;background:#0b120f;}
+.herr-ov__estado{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:rgba(255,255,255,.7);}
+.herr-ov__spin{width:32px;height:32px;border-radius:50%;border:3px solid rgba(76,175,80,.2);border-top-color:#4caf50;animation:herrOvGiro .8s linear infinite;}
+@keyframes herrOvGiro{to{transform:rotate(360deg)}}

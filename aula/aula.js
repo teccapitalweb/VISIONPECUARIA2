@@ -26,6 +26,7 @@ const P = {
   clases: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
   materiales: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
   progreso: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  herr: '<path d="M4 17l4-6 4 3 5-9 3 5"/><path d="M3 21h18"/>',
   certificados: '<circle cx="12" cy="9" r="5"/><path d="m8.5 13-1.5 8 5-3 5 3-1.5-8"/>',
   cuenta: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
   salir: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>',
@@ -195,6 +196,7 @@ const NAV = [
   { r: 'cursos', t: 'Mis cursos', i: 'cursos' },
   { r: 'curso', t: 'Mis clases', i: 'clases' },
   { r: 'materiales', t: 'Materiales', i: 'materiales' },
+  { r: 'herramientas', t: 'Herramientas', i: 'herr' },
   { r: 'progreso', t: 'Mi progreso', i: 'progreso' },
   { r: 'certificados', t: 'Certificados', i: 'certificados' },
   { r: 'cuenta', t: 'Mi cuenta', i: 'cuenta' }
@@ -261,7 +263,7 @@ async function router() {
   const [, r = 'inicio', a, b] = (location.hash || '#/inicio').split('/');
   const view = $('#view');
   marcarNav(r);
-  const titulos = { inicio: 'Mi inicio', cursos: 'Mis cursos', curso: 'Mis clases', clase: 'Clase', materiales: 'Materiales', progreso: 'Mi progreso', certificados: 'Certificados', cuenta: 'Mi cuenta' };
+  const titulos = { inicio: 'Mi inicio', cursos: 'Mis cursos', curso: 'Mis clases', clase: 'Clase', materiales: 'Materiales', herramientas: 'Herramientas', progreso: 'Mi progreso', certificados: 'Certificados', cuenta: 'Mi cuenta' };
   $('#topbar-title').textContent = titulos[r] || 'Mi inicio';
   view.innerHTML = '';
   try {
@@ -269,6 +271,7 @@ async function router() {
     else if (r === 'curso') await vistaCurso(view, decodeURIComponent(a || S.cursoActual || ''));
     else if (r === 'clase') await vistaClase(view, decodeURIComponent(a || ''), decodeURIComponent(b || ''));
     else if (r === 'materiales') await vistaMateriales(view);
+    else if (r === 'herramientas') vistaHerramientas(view);
     else if (r === 'progreso') await vistaProgreso(view);
     else if (r === 'certificados') await vistaCertificados(view);
     else if (r === 'cuenta') vistaCuenta(view);
@@ -721,3 +724,87 @@ function vistaCuenta(v) {
   if (c) c.onclick = async () => { try { await A.resetPassword(u.email); } catch (_) {} toast('Te enviamos un enlace para cambiar tu contraseña'); };
   $('#btn-salir2').onclick = () => $('#btn-salir').click();
 }
+
+// ─── Herramientas (software incluido con los cursos) ────────────────────────
+const HERRAMIENTAS = {
+  'gallinas-de-postura': [{
+    id: 'simulador-parvada',
+    nombre: 'Simulador de Parvada',
+    desc: 'Proyecta la postura semana a semana, costos, punto de equilibrio y el calendario de vacunación de tu parvada con tus propios números.',
+    fuentes: [
+      '/herramienta-gallinas.html',
+      'https://cdn.jsdelivr.net/gh/teccapitalweb/VISIONPECUARIA2@2c8d64022e57f4f22b9262bdb2603651c12f3f1a/herramienta-gallinas.html'
+    ],
+    marca: 'id="inAves"'
+  }]
+};
+
+function vistaHerramientas(v) {
+  const cursos = S.estado?.cursos || [];
+  const items = cursos.flatMap(c => (HERRAMIENTAS[c.slug] || []).map(h => ({ ...h, curso: c.nombre })));
+  let html = `<h1 class="h-page">Herramientas</h1><p class="lead">Software incluido con tus cursos. Úsalo sin límite, las veces que quieras.</p>`;
+  html += items.length
+    ? `<div class="grid cursos">${items.map(h => `
+        <div class="card herrtool">
+          <span class="herrtool__chip">${ico('herr')} Incluida con ${esc(h.curso)}</span>
+          <h3>${esc(h.nombre)}</h3>
+          <p>${esc(h.desc)}</p>
+          <button class="btn btn--primary" data-herr="${esc(h.id)}">Abrir herramienta</button>
+        </div>`).join('')}</div>`
+    : `<div class="card empty">${ico('herr')}<h3>Tus cursos aún no incluyen herramientas</h3><p>Cuando uno de tus cursos incluya software, lo verás aquí.</p></div>`;
+  v.innerHTML = html;
+}
+
+function abrirHerramienta(h) {
+  let ov = document.getElementById('herr-ov');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'herr-ov';
+    ov.innerHTML = `
+      <div class="herr-ov__bar">
+        <button class="btn btn--ghost btn--sm" id="herr-ov-volver" type="button">${ico('atras')} Volver al aula</button>
+        <span id="herr-ov-titulo"></span>
+      </div>
+      <div class="herr-ov__estado" id="herr-ov-estado"><span class="herr-ov__spin"></span><span id="herr-ov-txt">Cargando…</span></div>
+      <iframe id="herr-ov-frame" title="Herramienta del curso" style="display:none"></iframe>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#herr-ov-volver').addEventListener('click', () => {
+      ov.hidden = true;
+      document.body.style.overflow = '';
+      const f = ov.querySelector('#herr-ov-frame');
+      f.removeAttribute('srcdoc'); f.style.display = 'none';
+      ov.querySelector('#herr-ov-estado').style.display = '';
+    });
+  }
+  ov.hidden = false;
+  document.body.style.overflow = 'hidden';
+  ov.querySelector('#herr-ov-titulo').textContent = h.nombre;
+  const frame = ov.querySelector('#herr-ov-frame');
+  const est = ov.querySelector('#herr-ov-estado');
+  const txt = ov.querySelector('#herr-ov-txt');
+  est.style.display = ''; txt.textContent = 'Cargando…';
+  (async () => {
+    for (const u of h.fuentes) {
+      try {
+        const r = await fetch(u, { cache: 'no-store' });
+        if (!r.ok) continue;
+        const html = await r.text();
+        if (!html.includes(h.marca)) continue;
+        frame.addEventListener('load', () => { est.style.display = 'none'; frame.style.display = ''; }, { once: true });
+        frame.srcdoc = html;
+        return;
+      } catch (_) {}
+    }
+    txt.textContent = 'No se pudo cargar la herramienta. Revisa tu conexión e intenta de nuevo.';
+  })();
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-herr]');
+  if (!b) return;
+  const cursos = S.estado?.cursos || [];
+  for (const c of cursos) {
+    const h = (HERRAMIENTAS[c.slug] || []).find(x => x.id === b.dataset.herr);
+    if (h) { abrirHerramienta(h); return; }
+  }
+});

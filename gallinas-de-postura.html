@@ -1838,75 +1838,38 @@
 
 <!-- ============ HERRAMIENTA DEL CURSO ============ -->
 <style>
-  .herr-section{padding:64px 0 72px;background:var(--crema);}
+  .herr-section{padding:46px 0;background:var(--blanco);}
   .herr-card{
-    position:relative;display:grid;grid-template-columns:1.05fr 1fr;overflow:hidden;
-    background:
-      radial-gradient(600px 320px at 85% 0%,rgba(76,175,80,.28),transparent 65%),
-      linear-gradient(160deg,#0d3315 0%,#07230c 55%,#051a09 100%);
-    border:1px solid rgba(76,175,80,.35);border-radius:26px;
-    box-shadow:0 30px 60px -22px rgba(7,35,12,.55), inset 0 1px 0 rgba(255,255,255,.06);
+    display:grid;grid-template-columns:1fr 250px;gap:28px;align-items:center;
+    background:var(--blanco);border:1px solid rgba(46,125,50,.22);border-radius:18px;
+    padding:28px 30px;
+    box-shadow:0 16px 38px -20px rgba(16,32,21,.22);
   }
-  .herr-info{padding:clamp(30px,4.5vw,52px);display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0;}
   .herr-tag{
-    display:inline-flex;align-items:center;gap:8px;
-    font-family:'Archivo',sans-serif;font-weight:800;font-size:.7rem;letter-spacing:.16em;
-    text-transform:uppercase;color:#7ee29b;background:rgba(76,175,80,.14);
-    border:1px solid rgba(76,175,80,.45);padding:7px 14px;border-radius:999px;
-  }
-  .herr-tag::before{
-    content:'';width:7px;height:7px;border-radius:50%;background:#4caf50;
-    box-shadow:0 0 0 0 rgba(76,175,80,.6);animation:herrPulso 1.8s infinite;
-  }
-  @keyframes herrPulso{
-    0%{box-shadow:0 0 0 0 rgba(76,175,80,.55)}
-    70%{box-shadow:0 0 0 8px rgba(76,175,80,0)}
-    100%{box-shadow:0 0 0 0 rgba(76,175,80,0)}
-  }
-  .herr-info h2{color:#fff;font-size:clamp(1.75rem,3.4vw,2.4rem);font-weight:900;letter-spacing:-.02em;}
-  .herr-info>p{color:rgba(255,255,255,.75);font-size:1rem;line-height:1.65;max-width:440px;}
-  .herr-puntos{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px;}
-  .herr-puntos span{
     display:inline-flex;align-items:center;gap:7px;
-    font-size:.8rem;font-weight:600;color:rgba(255,255,255,.85);
-    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
-    padding:7px 13px;border-radius:999px;white-space:nowrap;
+    font-family:'Archivo',sans-serif;font-weight:800;font-size:.68rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--base);background:var(--crema);
+    border:1px solid rgba(46,125,50,.25);padding:6px 12px;border-radius:999px;margin-bottom:10px;
   }
-  .herr-puntos svg{width:13px;height:13px;flex:0 0 auto;}
-  .herr-cta{display:flex;flex-direction:column;gap:9px;margin-top:6px;width:100%;max-width:360px;}
-  .herr-cta .btn{width:100%;}
-  .herr-mini{display:flex;align-items:center;justify-content:center;gap:7px;color:rgba(255,255,255,.5);font-size:.78rem;}
+  .herr-tag svg{width:12px;height:12px;}
+  .herr-info h3{font-size:clamp(1.35rem,2.6vw,1.7rem);color:var(--ink);font-weight:900;margin-bottom:6px;}
+  .herr-info p{color:var(--ink-soft);font-size:.95rem;line-height:1.55;margin-bottom:16px;max-width:430px;}
+  .herr-cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+  .herr-cta .btn{padding:14px 26px;font-size:.98rem;}
+  .herr-mini{display:inline-flex;align-items:center;gap:6px;color:var(--ink-soft);font-size:.78rem;font-weight:600;}
   .herr-mini svg{width:13px;height:13px;}
-  .herr-visual{
-    position:relative;min-height:300px;display:flex;align-items:center;justify-content:center;
-    padding:30px 26px;min-width:0;
+  .herr-grafica{
+    background:linear-gradient(170deg,#f4faf4,var(--crema));
+    border:1px solid rgba(46,125,50,.16);border-radius:14px;padding:16px 14px 10px;
   }
-  .herr-visual::before{
-    content:'';position:absolute;inset:18px 18px 18px 0;border-radius:20px;
-    background:rgba(5,22,9,.55);border:1px solid rgba(76,175,80,.22);
-  }
-  .herr-visual svg{position:relative;width:100%;max-width:380px;height:auto;}
-  .herr-chip{
-    position:absolute;z-index:2;display:flex;flex-direction:column;gap:2px;
-    background:rgba(9,32,14,.88);border:1px solid rgba(76,175,80,.45);border-radius:13px;
-    padding:10px 15px;backdrop-filter:blur(4px);
-    box-shadow:0 12px 28px -10px rgba(0,0,0,.55);
-  }
-  .herr-chip b{font-family:'Archivo',sans-serif;color:#fff;font-size:.95rem;letter-spacing:-.01em;}
-  .herr-chip small{color:#7ee29b;font-size:.64rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;}
-  .herr-chip--eq{top:9%;right:8%;}
-  .herr-chip--gan{bottom:12%;left:4%;}
-  @media(max-width:760px){
-    .herr-section{padding:46px 0 120px;}
-    .herr-card{grid-template-columns:1fr;border-radius:22px;}
-    .herr-visual{order:-1;min-height:225px;padding:22px 18px 6px;}
-    .herr-visual::before{inset:12px 12px 0 12px;}
-    .herr-info{padding:26px 22px 30px;}
-    .herr-cta{max-width:none;}
-    .herr-chip{padding:8px 12px;}
-    .herr-chip b{font-size:.85rem;}
-    .herr-chip--eq{top:6%;right:4%;}
-    .herr-chip--gan{bottom:4%;left:4%;}
+  .herr-grafica svg{width:100%;height:auto;display:block;}
+  @media(max-width:700px){
+    .herr-section{padding:34px 0;}
+    .herr-card{grid-template-columns:1fr;gap:16px;padding:22px 18px;}
+    .herr-grafica{padding:12px 10px 6px;}
+    .herr-cta{flex-direction:column;align-items:stretch;gap:8px;}
+    .herr-cta .btn{width:100%;}
+    .herr-mini{justify-content:center;}
   }
   .herr-overlay{
     position:fixed;inset:0;z-index:2147483647;background:#0b120f;
@@ -1931,7 +1894,6 @@
     color:rgba(255,255,255,.7);font-family:'Inter',sans-serif;font-size:.95rem;text-align:center;padding:24px;
   }
   .herr-estado.ver{display:flex;}
-  .herr-estado .herr-volver{margin-top:4px;}
   .herr-spinner{
     width:34px;height:34px;border-radius:50%;border:3px solid rgba(76,175,80,.2);
     border-top-color:#4caf50;animation:herrGiro .8s linear infinite;
@@ -1942,38 +1904,34 @@
   <div class="wrap">
     <div class="herr-card">
       <div class="herr-info">
-        <span class="herr-tag">Incluida en tu curso</span>
-        <h2>Simulador de Parvada</h2>
-        <p>Mete tus números y mira cuánto ganará tu parvada antes de invertir un solo peso.</p>
-        <div class="herr-puntos">
-          <span><svg viewBox="0 0 24 24" fill="none"><path d="M3 17l5-6 4 3 6-8" stroke="#7ee29b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Curva de postura</span>
-          <span><svg viewBox="0 0 24 24" fill="none"><path d="M12 2v20M17 6H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6" stroke="#7ee29b" stroke-width="2.2" stroke-linecap="round"/></svg>Punto de equilibrio</span>
-          <span><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="16" rx="3" stroke="#7ee29b" stroke-width="2.2"/><path d="M8 3v4M16 3v4M4 10h16" stroke="#7ee29b" stroke-width="2.2" stroke-linecap="round"/></svg>Plan de vacunación</span>
-        </div>
+        <span class="herr-tag">
+          <svg viewBox="0 0 24 24" fill="none"><path d="m5 13 4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Herramienta incluida
+        </span>
+        <h3>Simulador de Parvada</h3>
+        <p>Calcula cu&aacute;nto ganar&aacute; tu parvada antes de invertir: postura, costos, punto de equilibrio y tu calendario de vacunaci&oacute;n.</p>
         <div class="herr-cta">
           <button class="btn btn-fire herr-abrir" type="button">Probar la herramienta gratis</button>
           <span class="herr-mini">
             <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            Sin registro &middot; prueba gratuita de 2:30 min
+            Demo de 2:30 &middot; sin registro
           </span>
         </div>
       </div>
-      <div class="herr-visual" aria-hidden="true">
-        <div class="herr-chip herr-chip--eq"><small>Equilibrio</small><b>Semana 42</b></div>
-        <div class="herr-chip herr-chip--gan"><small>Ganancia 12 meses</small><b>+$104,697</b></div>
-        <svg viewBox="0 0 360 210" fill="none">
-          <line x1="28" y1="172" x2="344" y2="172" stroke="rgba(255,255,255,.16)"/>
-          <line x1="28" y1="124" x2="344" y2="124" stroke="rgba(255,255,255,.07)"/>
-          <line x1="28" y1="76" x2="344" y2="76" stroke="rgba(255,255,255,.07)"/>
-          <path d="M28 172 C66 170 80 84 118 60 C148 42 200 38 250 42 C292 46 324 54 344 60 L344 172 L28 172 Z" fill="url(#herrGrad)"/>
-          <path d="M28 172 C66 170 80 84 118 60 C148 42 200 38 250 42 C292 46 324 54 344 60" stroke="#4caf50" stroke-width="3.5" stroke-linecap="round"/>
-          <defs><linearGradient id="herrGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#4caf50" stop-opacity=".32"/>
-            <stop offset="1" stop-color="#4caf50" stop-opacity="0"/>
+      <div class="herr-grafica" aria-hidden="true">
+        <svg viewBox="0 0 250 130" fill="none">
+          <line x1="8" y1="104" x2="242" y2="104" stroke="rgba(46,125,50,.2)"/>
+          <line x1="8" y1="66" x2="242" y2="66" stroke="rgba(46,125,50,.1)"/>
+          <line x1="8" y1="28" x2="242" y2="28" stroke="rgba(46,125,50,.1)"/>
+          <path d="M8 104 C34 102 44 48 72 34 C94 23 140 20 176 23 C206 26 228 30 242 34 L242 104 L8 104 Z" fill="url(#herrGradV3)"/>
+          <path d="M8 104 C34 102 44 48 72 34 C94 23 140 20 176 23 C206 26 228 30 242 34" stroke="#2e7d32" stroke-width="3" stroke-linecap="round"/>
+          <defs><linearGradient id="herrGradV3" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2e7d32" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#2e7d32" stop-opacity="0"/>
           </linearGradient></defs>
-          <circle cx="200" cy="39" r="6" fill="#4caf50" stroke="#06220b" stroke-width="2.5"/>
-          <text x="200" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7ee29b" font-family="Archivo,sans-serif">Pico 95.8%</text>
-          <text x="344" y="192" text-anchor="end" font-size="10" fill="rgba(255,255,255,.4)" font-family="Inter,sans-serif">semana de edad</text>
+          <circle cx="150" cy="21" r="5" fill="#2e7d32" stroke="#fff" stroke-width="2"/>
+          <text x="150" y="9" text-anchor="middle" font-size="10.5" font-weight="800" fill="#2e7d32" font-family="Archivo,sans-serif">Pico 95.8%</text>
+          <text x="242" y="121" text-anchor="end" font-size="8.5" fill="#4f6656" font-family="Inter,sans-serif">semana de edad</text>
         </svg>
       </div>
     </div>
@@ -2002,33 +1960,43 @@
   var estadoTxt = document.getElementById('herrEstadoTxt');
   var spinner = document.getElementById('herrSpinner');
   if (!overlay || !abrir) return;
+  var FUENTES = [
+    'herramienta-gallinas.html',
+    'https://cdn.jsdelivr.net/gh/teccapitalweb/VISIONPECUARIA2@2c8d64022e57f4f22b9262bdb2603651c12f3f1a/herramienta-gallinas.html'
+  ];
   var cargado = false, cargando = false;
 
+  function intentar(i){
+    if (i >= FUENTES.length){
+      cargando = false;
+      spinner.style.display = 'none';
+      estadoTxt.innerHTML = 'No se pudo cargar el simulador.<br>Revisa tu conexi&oacute;n e int&eacute;ntalo de nuevo.';
+      var btn = document.createElement('button');
+      btn.className = 'herr-volver'; btn.type = 'button'; btn.textContent = 'Reintentar';
+      btn.addEventListener('click', function(){ btn.remove(); cargar(); });
+      estado.appendChild(btn);
+      return;
+    }
+    fetch(FUENTES[i], {cache:'no-store'})
+      .then(function(r){ if (!r.ok) throw 0; return r.text(); })
+      .then(function(html){
+        if (html.indexOf('id="inAves"') === -1) throw 0; /* el hosting devolvió otra página */
+        frame.addEventListener('load', function(){
+          cargado = true; cargando = false;
+          estado.classList.remove('ver');
+          frame.style.display = '';
+        }, {once:true});
+        frame.srcdoc = html;
+      })
+      .catch(function(){ intentar(i + 1); });
+  }
   function cargar(){
     if (cargado || cargando) return;
     cargando = true;
     estado.classList.add('ver');
     spinner.style.display = '';
     estadoTxt.innerHTML = 'Cargando el simulador&hellip;';
-    fetch('herramienta-gallinas.html', {cache:'no-store'})
-      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); })
-      .then(function(html){
-        frame.srcdoc = html;
-        frame.addEventListener('load', function(){
-          cargado = true; cargando = false;
-          estado.classList.remove('ver');
-          frame.style.display = '';
-        }, {once:true});
-      })
-      .catch(function(){
-        cargando = false;
-        spinner.style.display = 'none';
-        estadoTxt.innerHTML = 'No se pudo cargar el simulador.<br>Revisa tu conexi&oacute;n e int&eacute;ntalo de nuevo.';
-        var btn = document.createElement('button');
-        btn.className = 'herr-volver'; btn.type = 'button'; btn.textContent = 'Reintentar';
-        btn.addEventListener('click', function(){ btn.remove(); cargar(); });
-        estado.appendChild(btn);
-      });
+    intentar(0);
   }
   abrir.addEventListener('click', function(){
     overlay.hidden = false;
