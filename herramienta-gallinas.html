@@ -864,7 +864,9 @@ $('btnCopiar').addEventListener('click', () => {
 
 /* ================= MODO DEMO ================= */
 const DEMO_SEG = 150;
-const esDemo = location.hash === '#demo' || /[?&]demo=1/.test(location.search);
+let demoEmbebido = false;
+try { demoEmbebido = !!(window.frameElement && window.frameElement.dataset.demo === '1'); } catch(e){}
+const esDemo = demoEmbebido || location.hash === '#demo' || /[?&]demo=1/.test(location.search);
 function activarDemo(){
   document.body.classList.add('demo');
   let usado = false;
