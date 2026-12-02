@@ -733,16 +733,17 @@
   .herr-grafica svg{width:100%;height:auto;display:block;margin-top:5px;}
   @media(max-width:700px){
     .herr-section{padding:24px 0;}
+    .herr-section > .wrap{box-sizing:border-box;width:100%;padding-inline:16px;}
     .herr-card{
-      grid-template-columns:minmax(0,1fr) minmax(94px,34%);grid-template-areas:'info graph' 'cta cta';
-      gap:12px 10px;padding:14px;border-radius:16px;
+      grid-template-columns:minmax(0,1fr);grid-template-areas:'info' 'graph' 'cta';
+      gap:12px;padding:16px;border-radius:16px;
     }
     .herr-tag{font-size:.67rem;margin-bottom:6px;}
-    .herr-info h3{font-size:clamp(1.12rem,5.2vw,1.45rem);margin-bottom:5px;}
-    .herr-info p{font-size:.81rem;line-height:1.38;}
-    .herr-grafica{padding:8px 8px 6px;border-radius:10px;}
-    .herr-grafica span{font-size:.64rem;}
-    .herr-grafica strong{font-size:1.12rem;}
+    .herr-info h3{font-size:clamp(1.25rem,5.4vw,1.5rem);margin-bottom:5px;}
+    .herr-info p{font-size:.88rem;line-height:1.4;}
+    .herr-grafica{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;}
+    .herr-grafica span{font-size:.75rem;}
+    .herr-grafica strong{font-size:1.05rem;white-space:nowrap;margin:0;}
     .herr-cta{display:grid;gap:6px;text-align:center;}
     .herr-abrir{width:100%;}
   }
@@ -788,7 +789,7 @@
         <h3>Formulador de Lotes</h3>
         <p>Ajusta tu lote y calcula el rendimiento, el costo y el precio de venta.</p>
       </div>
-      <div class="herr-grafica"><span>Ejemplo · base de carne</span><strong>5 kg</strong><span>Costos y precios en vivo</span></div>
+      <div class="herr-grafica"><span>Ejemplo de base de carne</span><strong>5 kg</strong></div>
       <div class="herr-cta">
         <button class="herr-abrir" type="button" aria-haspopup="dialog">
           Probar gratis
