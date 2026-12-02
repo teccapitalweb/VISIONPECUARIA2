@@ -286,15 +286,15 @@ body.demo-finalizada{overflow:hidden}
     <div class="grid2">
       <div class="field">
         <label for="inPrecio">Huevo ($/kg)</label>
-        <input type="number" id="inPrecio" min="1" step="0.5" value="42">
+        <input type="number" id="inPrecio" min="1" max="1000000" step="0.5" value="42">
       </div>
       <div class="field">
         <label for="inAlimento">Alimento ($/kg)</label>
-        <input type="number" id="inAlimento" min="1" step="0.1" value="9.8">
+        <input type="number" id="inAlimento" min="1" max="1000000" step="0.1" value="9.8">
       </div>
       <div class="field">
         <label for="inPollita">Pollita ($/ave)</label>
-        <input type="number" id="inPollita" min="0" step="5" value="145">
+        <input type="number" id="inPollita" min="0" max="1000000" step="5" value="145">
       </div>
       <div class="field">
         <label for="inMort">Mortalidad (%/mes)</label>
@@ -476,17 +476,27 @@ function fechaDeSemana(w){
 function fmtFecha(d){
   return d.toLocaleDateString('es-MX', {day:'numeric', month:'short', year:'numeric'});
 }
+function fechaLocalHoy(){
+  const hoy = new Date();
+  return [hoy.getFullYear(), hoy.getMonth() + 1, hoy.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+}
+function numeroCampo(id){
+  const campo = $(id);
+  const valor = Number.isFinite(campo.valueAsNumber) ? campo.valueAsNumber : Number(campo.defaultValue);
+  return Math.min(Number(campo.max), Math.max(Number(campo.min), valor));
+}
 function cfg(){
+  const fecha = $('inFecha').value;
   return {
-    aves: +$('inAves').value,
-    linea: $('inLinea').value,
-    fecha: $('inFecha').value,
-    edadLlegada: Math.min(18, Math.max(1, +$('inEdad').value || 16)),
-    precioHuevo: +$('inPrecio').value || 42,
-    costoAlimento: +$('inAlimento').value || 9.8,
-    costoPollita: +$('inPollita').value || 0,
-    mortMensual: +$('inMort').value || 0,
-    otrosPct: +$('inOtros').value
+    aves: numeroCampo('inAves'),
+    linea: Object.hasOwn(LINEAS, $('inLinea').value) ? $('inLinea').value : 'hyline',
+    fecha: /^\d{4}-\d{2}-\d{2}$/.test(fecha) ? fecha : fechaLocalHoy(),
+    edadLlegada: Math.round(numeroCampo('inEdad')),
+    precioHuevo: numeroCampo('inPrecio'),
+    costoAlimento: numeroCampo('inAlimento'),
+    costoPollita: numeroCampo('inPollita'),
+    mortMensual: numeroCampo('inMort'),
+    otrosPct: numeroCampo('inOtros')
   };
 }
 
@@ -768,7 +778,7 @@ $('btnGuardar').addEventListener('click', () => {
     avisar('Escenario guardado en este dispositivo');
   } catch(e){ avisar('No se pudo guardar en este navegador'); }
 });
-$('btnCopiar').addEventListener('click', () => {
+$('btnCopiar').addEventListener('click', async () => {
   if (document.body.classList.contains('demo')){ avisar('Disponible al inscribirte al curso'); return; }
   const c = cfg(), r = simular(c), L = LINEAS[c.linea];
   const resumen = [
@@ -781,9 +791,10 @@ $('btnCopiar').addEventListener('click', () => {
     `Costo por huevo: $${r.costoHuevo.toFixed(2)} · Huevos por ave alojada: ${Math.round(r.huevosAve)}`,
     `Supuestos: huevo $${c.precioHuevo}/kg · alimento $${c.costoAlimento}/kg · pollita $${c.costoPollita} · mortalidad ${c.mortMensual}%/mes · otros costos ${c.otrosPct}%`
   ].join('\n');
-  navigator.clipboard.writeText(resumen)
-    .then(() => avisar('Resumen copiado al portapapeles'))
-    .catch(() => avisar('Tu navegador bloqueó el copiado'));
+  try {
+    await navigator.clipboard.writeText(resumen);
+    avisar('Resumen copiado al portapapeles');
+  } catch (_) { avisar('Tu navegador bloqueó el copiado'); }
 });
 
 /* ================= MODO DEMO ================= */
@@ -829,8 +840,7 @@ function activarDemo(){
 /* ================= ARRANQUE ================= */
 (function init(){
   $('parametros').open = matchMedia('(min-width:811px)').matches;
-  const hoy = new Date();
-  $('inFecha').value = hoy.toISOString().slice(0, 10);
+  $('inFecha').value = fechaLocalHoy();
   if (!esDemo){
     try {
       const g = JSON.parse(localStorage.getItem('vp_simulador_escenario') || 'null');
