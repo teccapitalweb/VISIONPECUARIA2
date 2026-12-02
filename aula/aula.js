@@ -733,7 +733,7 @@ const HERRAMIENTAS = {
     desc: 'Proyecta la postura semana a semana, costos, punto de equilibrio y el calendario de vacunación de tu parvada con tus propios números.',
     fuentes: [
       '/herramienta-gallinas.html',
-      'https://cdn.jsdelivr.net/gh/teccapitalweb/VISIONPECUARIA2@32153b57020ecc81dceafabd7545a79c4f404365/herramienta-gallinas.html'
+      'https://raw.githubusercontent.com/teccapitalweb/VISIONPECUARIA2/ad351071f5dad01394ac942748041982e4db6cfd/herramienta-gallinas.html'
     ],
     marca: 'id="inAves"'
   }],
@@ -743,7 +743,7 @@ const HERRAMIENTAS = {
     desc: 'Ajusta tus ingredientes y calcula rendimiento, merma y precios de venta por kilo.',
     fuentes: [
       '/herramienta-embutidos.html',
-      'https://raw.githubusercontent.com/teccapitalweb/VISIONPECUARIA2/8af321c8901c7138043fbfb91765461d0cfa83f1/herramienta-embutidos.html'
+      'https://raw.githubusercontent.com/teccapitalweb/VISIONPECUARIA2/ad351071f5dad01394ac942748041982e4db6cfd/herramienta-embutidos.html'
     ],
     marca: 'id="loteKg"'
   }]
