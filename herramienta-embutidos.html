@@ -34,8 +34,8 @@ label{display:block;min-width:0;font-size:.78rem;font-weight:700;color:var(--sec
     <div class="campos">
       <label>Producto<select id="producto"><option>Chorizo rojo</option><option>Chorizo verde</option><option>Longaniza</option><option>Carne enchilada</option><option>Fórmula propia</option></select></label>
       <div class="cuadricula">
-        <label>Base de carne y grasa (kg)<input id="loteKg" type="number" min="0.1" max="10000" step="any" value="5" inputmode="decimal"></label>
-        <label>Merma (%)<input id="merma" type="number" min="0" max="95" step="any" value="8" inputmode="decimal"></label>
+        <label>Base de carne y grasa (kg)<input id="loteKg" type="number" min="0.1" max="10000" step="any" value="5" inputmode="decimal" required></label>
+        <label>Merma (%)<input id="merma" type="number" min="0" max="100" step="any" value="8" inputmode="decimal"></label>
         <label class="todo">Envases, mano de obra y otros ($ por lote)<input id="extras" type="number" min="0" max="10000000" step="any" value="95" inputmode="decimal"></label>
         <label>Margen menudeo (%)<input id="porMenudeo" type="number" min="0" max="95" step="any" value="32" inputmode="decimal"></label>
         <label>Margen mayoreo (%)<input id="porMayoreo" type="number" min="0" max="95" step="any" value="20" inputmode="decimal"></label>
@@ -78,12 +78,12 @@ const claveDemo = 'vp_formulador_demo_fin_v1';
 const DURACION_DEMO = 180000;
 const enDemo = window.frameElement?.dataset.demo === '1';
 const demo = enDemo || new URLSearchParams(location.search).get('demo') === '1';
+const principal = document.querySelector('main');
 const filas = $('filas');
 let datos = null;
 
 function campoNumerico(el){
-  const valor = el.valueAsNumber;
-  return Number.isFinite(valor) ? Math.min(+el.max,Math.max(+el.min,valor)) : +el.min;
+  return el.value === '' ? 0 : el.valueAsNumber;
 }
 function agregarFila([nombre='',gramos=0,precio=0] = []){
   const row = document.createElement('div');
@@ -102,6 +102,18 @@ function cargarFilas(lista){
   actualizar();
 }
 function actualizar(){
+  const invalido = principal.querySelector('input:invalid');
+  if (invalido){
+    const etiqueta = invalido.labels[0].textContent.trim();
+    const rango = numero.format(+invalido.min) + ' a ' + numero.format(+invalido.max);
+    $('estado').textContent = `Revisa «${etiqueta}». Ingresa un valor de ${rango}.`;
+    for (const id of ['costoKg','rendimiento','menudeo','mayoreo']) $(id).textContent = '—';
+    for (const id of ['costoTotal','mermaKg','margenMenudeo','margenMayoreo']) $(id).textContent = '';
+    for (const cantidad of filas.querySelectorAll('[data-lote]')) cantidad.textContent = '—';
+    datos = null;
+    $('guardar').disabled = $('imprimir').disabled = true;
+    return;
+  }
   const kg = campoNumerico($('loteKg')), merma = campoNumerico($('merma')), extras = campoNumerico($('extras'));
   const margenR = campoNumerico($('porMenudeo')), margenM = campoNumerico($('porMayoreo'));
   const detalles = Array.from(filas.children,row => {
@@ -130,19 +142,22 @@ function actualizar(){
   datos = {detalles,terminado,total,costoKg,precioR,precioM,kg,merma};
   $('guardar').disabled = demo || terminado <= 0;
   $('imprimir').disabled = demo || terminado <= 0;
+  $('estado').textContent = terminado <= 0
+    ? 'Revisa las cantidades y la merma para obtener un rendimiento mayor que cero.'
+    : demo ? 'Guardar e imprimir están disponibles en el aula.' : '';
 }
-document.querySelector('main').addEventListener('input',actualizar);
+principal.addEventListener('input',actualizar);
 $('producto').addEventListener('change',()=>cargarFilas(ejemplos[$('producto').value]));
 $('agregar').onclick = () => { const row=agregarFila(); row.querySelector('input').focus(); actualizar(); };
 $('guardar').onclick = () => {
-  if (demo || datos.terminado <= 0) return;
+  if (demo || !datos?.terminado) return;
   try {
     localStorage.setItem(claveLote,JSON.stringify({producto:$('producto').value,campos:paso.map(id=>$(id).value),filas:datos.detalles.map(d=>[d.nombre,d.gramos,d.precio])}));
     $('estado').textContent = 'Lote guardado en este dispositivo.';
   } catch (_) { $('estado').textContent = 'Este navegador no permitió guardar el lote.'; }
 };
 $('imprimir').onclick = () => {
-  if (demo || datos.terminado <= 0) return;
+  if (demo || !datos?.terminado) return;
   const ficha = $('ficha'); ficha.replaceChildren();
   const texto = (padre,tag,valor) => { const el=document.createElement(tag);el.textContent=valor;padre.append(el);return el; };
   texto(ficha,'h1','Ficha de producción · ' + $('producto').value);
@@ -167,7 +182,6 @@ if (guardado && Object.hasOwn(ejemplos,guardado.producto) && Array.isArray(guard
 
 if (demo){
   document.body.classList.add('demo');
-  $('estado').textContent = 'Guardar e imprimir están disponibles en el aula.';
   for(const [id,tipo] of [['inscribir','vp-lotes-inscripcion'],['volver','vp-lotes-volver']]) {
     if (enDemo) $(id).onclick = ev => { ev.preventDefault(); parent.postMessage(tipo,parent.location.origin); };
   }
