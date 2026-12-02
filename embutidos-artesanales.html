@@ -727,6 +727,9 @@
   .herr-abrir svg,.herr-volver svg{width:16px;height:16px;flex:none;}
   .herr-abrir:focus-visible,.herr-volver:focus-visible{outline:2px solid var(--herr-accent);outline-offset:3px;}
   .herr-mini{color:var(--herr-muted);font-size:.76rem;font-weight:650;line-height:1.35;}
+  .herr-privacidad{width:100%;}
+  .herr-privacidad summary{width:fit-content;cursor:pointer;text-decoration:underline;text-underline-offset:.17em;}
+  .herr-privacidad p{margin:.4rem 0 0;max-width:54ch;font-weight:500;}
   .herr-preview{
     grid-area:preview;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
     align-items:center;min-width:0;align-self:stretch;gap:10px;
@@ -752,6 +755,7 @@
     .herr-preview{grid-template-columns:72px minmax(0,1fr);gap:8px;min-height:80px;padding:8px 11px;border-radius:11px;}
     .herr-preview-data strong{font-size:1.28rem;margin:2px 0;}
     .herr-cta{display:grid;gap:6px;text-align:center;}
+    .herr-privacidad summary{margin-inline:auto;}
     .herr-abrir{width:100%;}
   }
   .herr-overlay{
@@ -817,7 +821,11 @@
           Probar gratis
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
         </button>
-        <span class="herr-mini">3 min de prueba · Sin registro · <a href="/privacidad.html#demos" style="color:inherit">Privacidad</a></span>
+        <span class="herr-mini">3 min de prueba · Sin registro</span>
+        <details class="herr-mini herr-privacidad">
+          <summary>Privacidad de la prueba</summary>
+          <p>Usamos un código temporal de la pestaña para medir la apertura, la interacción, el tiempo visible, el resultado, el canal de llegada y la ubicación aproximada. Puedes desactivar la medición con «No rastrear» o Global Privacy Control en tu navegador.</p>
+        </details>
       </div>
     </div>
   </div>
