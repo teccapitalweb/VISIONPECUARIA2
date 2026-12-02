@@ -736,6 +736,16 @@ const HERRAMIENTAS = {
       'https://cdn.jsdelivr.net/gh/teccapitalweb/VISIONPECUARIA2@32153b57020ecc81dceafabd7545a79c4f404365/herramienta-gallinas.html'
     ],
     marca: 'id="inAves"'
+  }],
+  'embutidos-artesanales': [{
+    id: 'formulador-lotes',
+    nombre: 'Formulador de Lotes',
+    desc: 'Ajusta tus ingredientes y calcula rendimiento, merma y precios de venta por kilo.',
+    fuentes: [
+      '/herramienta-embutidos.html',
+      'https://raw.githubusercontent.com/teccapitalweb/VISIONPECUARIA2/8af321c8901c7138043fbfb91765461d0cfa83f1/herramienta-embutidos.html'
+    ],
+    marca: 'id="loteKg"'
   }]
 };
 
@@ -755,6 +765,7 @@ function vistaHerramientas(v) {
   v.innerHTML = html;
 }
 
+let ultimaCargaHerramienta = 0;
 function abrirHerramienta(h) {
   let ov = document.getElementById('herr-ov');
   if (!ov) {
@@ -778,6 +789,8 @@ function abrirHerramienta(h) {
   }
   ov.dataset.herramienta = h.id;
   ov.hidden = false;
+  const carga = ++ultimaCargaHerramienta;
+  const activa = () => !ov.hidden && carga === ultimaCargaHerramienta;
   document.body.style.overflow = 'hidden';
   ov.querySelector('#herr-ov-titulo').textContent = h.nombre;
   const frame = ov.querySelector('#herr-ov-frame');
@@ -787,17 +800,23 @@ function abrirHerramienta(h) {
   est.style.display = ''; txt.textContent = 'Cargando…';
   (async () => {
     for (const u of h.fuentes) {
+      if (!activa()) return;
       try {
         const r = await fetch(u, { cache: 'no-store' });
         if (!r.ok) continue;
         const html = await r.text();
+        if (!activa()) return;
         if (!html.includes(h.marca)) continue;
-        frame.addEventListener('load', () => { est.style.display = 'none'; frame.style.display = ''; }, { once: true });
+        frame.addEventListener('load', () => {
+          if (!activa()) return;
+          est.style.display = 'none';
+          frame.style.display = '';
+        }, { once: true });
         frame.srcdoc = html;
         return;
       } catch (_) {}
     }
-    txt.textContent = 'No se pudo cargar la herramienta. Revisa tu conexión e intenta de nuevo.';
+    if (activa()) txt.textContent = 'No se pudo cargar la herramienta. Revisa tu conexión e intenta de nuevo.';
   })();
 }
 

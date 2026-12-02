@@ -366,7 +366,7 @@ body.demo-finalizada{overflow:hidden}
         <div class="tabla-scroll" tabindex="0" role="region" aria-label="Tabla semanal desplazable">
           <table>
             <thead>
-              <tr><th>Semana</th><th>Aves</th><th>Postura</th><th>Huevos/sem</th><th>Ingreso</th><th>Alimento</th><th>Margen</th><th>Acumulado</th></tr>
+              <tr><th>Semana</th><th>Aves</th><th>Postura</th><th>Huevos/sem</th><th>Ingreso</th><th>Costos operativos</th><th>Margen</th><th>Acumulado</th></tr>
             </thead>
             <tbody id="tbody"></tbody>
           </table>
@@ -424,13 +424,21 @@ function consumoG(L, w){
   const base = 84;
   return Math.min(L.consumo, base + (L.consumo - base) * Math.min(1, Math.max(0, (w - 16) / 12)));
 }
+function diasDelPrimerAnio(fecha){
+  const inicio = new Date(fecha + 'T00:00:00Z');
+  const aniversario = new Date(inicio);
+  aniversario.setUTCFullYear(inicio.getUTCFullYear() + 1);
+  if (aniversario.getUTCMonth() !== inicio.getUTCMonth()) aniversario.setUTCDate(0);
+  return (aniversario - inicio) / 86400000;
+}
 function simular(cfg){
   const L = LINEAS[cfg.linea];
   const mortSem = 1 - Math.pow((100 - cfg.mortMensual) / 100, 12 / 52);
   const inversion = cfg.aves * cfg.costoPollita;
   const rows = [];
   let aves = cfg.aves, acum = -inversion;
-  let eqSem = null, huevosTot = 0, costoTot = inversion, picoMargen = 0;
+  let eqSem = null, huevosTot = 0, costoTot = inversion, ingresoTot = 0;
+  let gan12m = -inversion, diasRestantes = diasDelPrimerAnio(cfg.fecha);
   for (let w = cfg.edadLlegada; w <= SEM_FIN; w++){
     const pct = pctPostura(L, w);
     const hSem = aves * pct / 100 * 7;
@@ -439,11 +447,16 @@ function simular(cfg){
     const ing = kgSem * cfg.precioHuevo;
     const alim = aves * consumoG(L, w) / 1000 * 7 * cfg.costoAlimento;
     const otros = alim * cfg.otrosPct / 100;
-    const margen = ing - alim - otros;
-    costoTot += alim + otros;
+    const costoOperativo = alim + otros;
+    const margen = ing - costoOperativo;
+    costoTot += costoOperativo;
+    ingresoTot += ing;
     acum += margen;
-    if (margen > picoMargen) picoMargen = margen;
-    rows.push({w, aves, pct, hSem, ing, alim: alim + otros, margen, acum});
+    // Cada fila empieza en la fecha mostrada y representa los siete días siguientes.
+    const diasComputados = Math.min(7, diasRestantes);
+    gan12m += margen * diasComputados / 7;
+    diasRestantes -= diasComputados;
+    rows.push({w, aves, pct, hSem, ing, costoOperativo, margen, acum});
     if (eqSem === null && acum >= 0) eqSem = w;
     aves *= (1 - mortSem);
   }
@@ -452,13 +465,11 @@ function simular(cfg){
   rows.forEach(r => { if (r.pct > picoPct) picoPct = r.pct; });
   let semPicoReal = rows[0].w;
   for (const r of rows){ if (r.pct >= picoPct - 0.15){ semPicoReal = r.w; break; } }
-  // Ganancia a 12 meses desde alojamiento
-  const sem12m = Math.min(SEM_FIN, cfg.edadLlegada + 52);
-  const fila12m = rows.find(r => r.w === sem12m) || rows[rows.length - 1];
   return {
     rows, eqSem, huevosTot, semPicoReal, picoPct,
-    gan12m: fila12m.acum,
+    gan12m,
     costoHuevo: huevosTot > 0 ? costoTot / huevosTot : 0,
+    precioHuevoUnidad: huevosTot > 0 ? ingresoTot / huevosTot : 0,
     huevosAve: huevosTot / cfg.aves,
     acumFinal: rows[rows.length - 1].acum
   };
@@ -716,8 +727,7 @@ function render(){
     $('kEquilibrioSub').textContent = 'no se recupera en este ciclo';
   }
   $('kCosto').textContent = '$' + r.costoHuevo.toFixed(2);
-  const precioPorHuevo = c.precioHuevo * (L.huevoMax * 0.93) / 1000;
-  $('kCostoSub').textContent = 'vendes a ≈ $' + precioPorHuevo.toFixed(2) + ' c/u';
+  $('kCostoSub').textContent = 'venta promedio ≈ $' + r.precioHuevoUnidad.toFixed(2) + ' c/u';
   $('kHuevos').textContent = fmtN.format(Math.round(r.huevosAve));
 
   // Insight
@@ -738,7 +748,7 @@ function render(){
     <td>${d.pct.toFixed(1)}%</td>
     <td>${fmtN.format(Math.round(d.hSem))}</td>
     <td>${fmtMX.format(d.ing)}</td>
-    <td>${fmtMX.format(d.alim)}</td>
+    <td>${fmtMX.format(d.costoOperativo)}</td>
     <td class="${d.margen < 0 ? 'neg' : 'pos'}">${fmtMX.format(d.margen)}</td>
     <td class="${d.acum < 0 ? 'neg' : ''}">${fmtMX.format(d.acum)}</td>
   </tr>`).join('');
@@ -821,20 +831,23 @@ function mostrarFinDemo(){
 }
 function activarDemo(){
   document.body.classList.add('demo');
-  let usado = false;
-  try { usado = localStorage.getItem('vp_simulador_demo_fin') === '1'; } catch(e){}
-  if (usado){ mostrarFinDemo(); return; }
-  let rest = DEMO_SEG;
-  const tictac = setInterval(() => {
-    rest--;
+  const claveDemo = 'vp_simulador_demo_fin';
+  let vence = Date.now() + DEMO_SEG * 1000;
+  try {
+    const anterior = Number(localStorage.getItem(claveDemo));
+    if (anterior > 0) vence = anterior;
+    else localStorage.setItem(claveDemo, String(vence));
+  } catch(e){}
+  function actualizarReloj(){
+    const rest = Math.max(0, Math.ceil((vence - Date.now()) / 1000));
     const mm = Math.floor(rest / 60), ss = String(rest % 60).padStart(2, '0');
     $('demoTiempo').textContent = mm + ':' + ss;
-    if (rest <= 0){
-      clearInterval(tictac);
-      try { localStorage.setItem('vp_simulador_demo_fin', '1'); } catch(e){}
-      mostrarFinDemo();
-    }
-  }, 1000);
+    if (!rest) mostrarFinDemo();
+    return rest > 0;
+  }
+  if (actualizarReloj()){
+    const tictac = setInterval(() => { if (!actualizarReloj()) clearInterval(tictac); }, 250);
+  }
 }
 
 /* ================= ARRANQUE ================= */
