@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Formulador de Lotes · Visión Pecuaria</title>
+<style>
+:root{color-scheme:light;--papel:#faf5ef;--blanco:#fff;--tinta:#30231e;--sec:#71584c;--acento:#a23f20;--oscuro:#712b16;--borde:#e9d9cd;--suave:#f8e8db;--dorado:#f8d394;--radio:16px;font-family:system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--tinta);background:var(--papel);line-height:1.45}h1,h2,p{margin:0}button,input,select{font:inherit;color:inherit}button,a,input,select,summary{touch-action:manipulation}:focus-visible{outline:2px solid var(--acento);outline-offset:3px}
+.barra{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px max(14px,env(safe-area-inset-right)) 13px max(14px,env(safe-area-inset-left));background:var(--oscuro);color:white}.barra b{display:block;font-size:1rem}.barra small{display:block;color:#ffe9d7;font-size:.74rem}.reloj{display:none;white-space:nowrap;border-radius:999px;padding:5px 9px;background:#fff0dc;color:#712b16;font-weight:750;font-size:.77rem;font-variant-numeric:tabular-nums}body.demo .reloj{display:block}
+.wrap{width:min(100%,1140px);margin:auto;padding:clamp(14px,3vw,29px);display:grid;grid-template-columns:minmax(244px,.74fr) minmax(0,1.26fr);grid-template-areas:'intro intro' 'config resumen' 'config ingredientes' 'config acciones';gap:14px;align-items:start}.intro{grid-area:intro}.intro h1{font-size:clamp(1.45rem,4vw,2.1rem);line-height:1.1;letter-spacing:-.04em}.intro p{color:var(--sec);margin-top:6px;font-size:.89rem}
+.panel,.ingredientes,.kpi{min-width:0;background:white;border:1px solid var(--borde);border-radius:var(--radio);box-shadow:0 5px 18px #58351b0c}.panel{grid-area:config}.panel summary{padding:13px 15px;cursor:pointer;font-weight:800}.campos{padding:0 14px 13px}.campos h2,.ingredientes h2{font-size:1.02rem;letter-spacing:-.02em}.cuadricula{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin-top:8px}.cuadricula .todo{grid-column:1/-1}
+label{display:block;min-width:0;font-size:.78rem;font-weight:700;color:var(--sec)}input,select{display:block;width:100%;min-width:0;min-height:43px;padding:7px 8px;margin-top:3px;border:1px solid var(--borde);border-radius:9px;background:#fffdfa;font-size:16px;color:var(--tinta)}
+.resumen{grid-area:resumen;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:12px 13px}.kpi:first-child{background:var(--oscuro);border-color:var(--oscuro);color:white}.kpi small{display:block;color:var(--sec);font-size:.73rem;font-weight:750}.kpi:first-child small{color:#ffe7d5}.kpi strong{display:block;margin-top:3px;font-size:clamp(1.08rem,4vw,1.57rem);line-height:1.12;letter-spacing:-.035em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.kpi:first-child strong{color:var(--dorado)}.kpi p{margin-top:4px;font-size:.71rem;line-height:1.3;color:inherit}
+.ingredientes{grid-area:ingredientes;padding:14px}.explica{margin:3px 0 10px;color:var(--sec);font-size:.79rem}.fila{display:grid;grid-template-columns:minmax(115px,1.25fr) repeat(3,minmax(67px,.65fr)) 34px;gap:6px;align-items:end;padding:8px 0;border-bottom:1px solid var(--borde)}.fila output{display:block;padding:7px 0;min-height:43px;font-weight:750;color:var(--tinta);overflow-wrap:anywhere}.fila button{min-height:42px;font-size:1.1rem;padding:0}.ingredientes .agregar{margin-top:11px}.nota{color:var(--sec);font-size:.75rem;margin-top:10px}
+.acciones{grid-area:acciones;display:flex;gap:8px;flex-wrap:wrap}.boton{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 13px;border-radius:10px;border:1px solid var(--borde);background:white;color:var(--tinta);font-size:.85rem;font-weight:750;text-decoration:none;cursor:pointer}.principal{background:var(--acento);color:white;border-color:var(--acento)}.boton:hover{border-color:var(--acento)}button:disabled{opacity:.56;cursor:not-allowed}.estado{flex-basis:100%;font-size:.79rem;color:var(--sec);min-height:1.2em}
+.pie{font-size:.75rem;color:var(--sec);padding:0 16px 18px;text-align:center}.ficha{display:none}dialog{box-sizing:border-box;width:min(420px,calc(100% - 24px));max-height:calc(100% - 24px);padding:20px;border:1px solid var(--borde);border-radius:18px;background:white;color:var(--tinta)}dialog::backdrop{background:#33231fcc}dialog h2{font-size:1.35rem}dialog p{color:var(--sec);margin:6px 0 14px}dialog .boton{display:flex;margin-top:6px}
+@media(max-width:765px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:'intro' 'resumen' 'config' 'ingredientes' 'acciones';gap:10px}.ingredientes,.kpi{padding:11px}.fila{grid-template-columns:repeat(3,minmax(0,1fr)) 31px}.fila label:first-child{grid-column:1/-1}.barra b{font-size:.91rem}}
+@media print{body{background:white}body>:not(.ficha),body.demo .ficha{display:none!important}.ficha{display:block;color:#222;font-size:11pt}.ficha table{border-collapse:collapse;width:100%;margin-top:12px}.ficha th,.ficha td{text-align:left;padding:5px;border-bottom:1px solid #ccc}.ficha h1{font-size:20pt}.ficha p{margin:7px 0}}
+</style>
+</head>
+<body>
+<header class="barra"><div><small>Visión Pecuaria · Embutidos Artesanales</small><b>Formulador de Lotes</b></div><span class="reloj">Demo · <span id="reloj">3:00</span></span></header>
+<main class="wrap">
+  <div class="intro"><h1>Planea tu siguiente lote</h1><p>Ajusta cantidades, calcula la merma y define tus precios por kilo.</p></div>
+  <section class="resumen" aria-label="Resultados del lote">
+    <div class="kpi"><small>Costo por kg terminado</small><strong id="costoKg">—</strong><p id="costoTotal"></p></div>
+    <div class="kpi"><small>Rendimiento estimado</small><strong id="rendimiento">—</strong><p id="mermaKg"></p></div>
+    <div class="kpi"><small>Precio sugerido · menudeo</small><strong id="menudeo">—</strong><p id="margenMenudeo"></p></div>
+    <div class="kpi"><small>Precio sugerido · mayoreo</small><strong id="mayoreo">—</strong><p id="margenMayoreo"></p></div>
+  </section>
+  <details class="panel" id="config" open>
+    <summary>Datos del lote</summary>
+    <div class="campos">
+      <label>Producto<select id="producto"><option>Chorizo rojo</option><option>Chorizo verde</option><option>Longaniza</option><option>Carne enchilada</option><option>Fórmula propia</option></select></label>
+      <div class="cuadricula">
+        <label>Base de carne y grasa (kg)<input id="loteKg" type="number" min="0.1" max="10000" step="any" value="5" inputmode="decimal"></label>
+        <label>Merma (%)<input id="merma" type="number" min="0" max="95" step="any" value="8" inputmode="decimal"></label>
+        <label class="todo">Envases, mano de obra y otros ($ por lote)<input id="extras" type="number" min="0" max="10000000" step="any" value="95" inputmode="decimal"></label>
+        <label>Margen menudeo (%)<input id="porMenudeo" type="number" min="0" max="95" step="any" value="32" inputmode="decimal"></label>
+        <label>Margen mayoreo (%)<input id="porMayoreo" type="number" min="0" max="95" step="any" value="20" inputmode="decimal"></label>
+        <label class="todo">Referencia del lote<input id="referencia" maxlength="48" placeholder="Ej. Lote 01"></label>
+      </div>
+    </div>
+  </details>
+  <section class="ingredientes" aria-labelledby="tituloIngredientes">
+    <h2 id="tituloIngredientes">Ingredientes y costos</h2>
+    <p class="explica">Anota los gramos de cada ingrediente por kg de mezcla base y su precio por kilo.</p>
+    <div id="filas"></div>
+    <button type="button" class="boton agregar" id="agregar">Añadir ingrediente</button>
+    <p class="nota">Los ejemplos sirven para practicar el costeo. Para producción, usa una formulación validada. Si lleva sal de cura, registra solo su costo en gastos del lote.</p>
+  </section>
+  <div class="acciones"><button type="button" class="boton principal" id="guardar">Guardar lote</button><button type="button" class="boton" id="imprimir">Imprimir ficha</button><p class="estado" id="estado" role="status"></p></div>
+</main>
+<p class="pie">Los márgenes se calculan sobre el precio de venta. Las cantidades y precios son estimaciones.</p>
+<section class="ficha" id="ficha"></section>
+<dialog id="fin" aria-labelledby="finTitulo">
+  <h2 id="finTitulo">Tu prueba terminó</h2>
+  <p>Con el curso Embutidos Artesanales puedes formular más lotes, guardarlos e imprimir tus fichas de producción.</p>
+  <a class="boton principal" id="inscribir" target="_top" href="https://visionpecuariamx.com/embutidos-artesanales#inscribete">Registrarme al curso</a>
+  <a class="boton" id="volver" target="_top" href="https://visionpecuariamx.com/embutidos-artesanales#herramienta">Volver al curso</a>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const moneda = new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'});
+const numero = new Intl.NumberFormat('es-MX',{maximumFractionDigits:2});
+const paso = ['loteKg','merma','extras','porMenudeo','porMayoreo','referencia'];
+const ejemplos = {
+  'Chorizo rojo': [['Carne de cerdo',800,112],['Grasa de cerdo',200,59],['Chiles secos',35,180],['Vinagre',20,32]],
+  'Chorizo verde': [['Carne de cerdo',800,112],['Grasa de cerdo',200,59],['Chile fresco',40,74],['Hierbas frescas',25,118]],
+  'Longaniza': [['Carne de cerdo',830,112],['Grasa de cerdo',170,59],['Chiles secos',28,180],['Especias',12,230]],
+  'Carne enchilada': [['Carne de cerdo',1000,112],['Chiles secos',32,180],['Vinagre',24,32],['Ajo',12,120]],
+  'Fórmula propia': [['',0,0]]
+};
+const claveLote = 'vp_formulador_lote_v1';
+const claveDemo = 'vp_formulador_demo_fin_v1';
+const DURACION_DEMO = 180000;
+const enDemo = window.frameElement?.dataset.demo === '1';
+const demo = enDemo || new URLSearchParams(location.search).get('demo') === '1';
+const filas = $('filas');
+let datos = null;
+
+function campoNumerico(el){
+  const valor = el.valueAsNumber;
+  return Number.isFinite(valor) ? Math.min(+el.max,Math.max(+el.min,valor)) : +el.min;
+}
+function agregarFila([nombre='',gramos=0,precio=0] = []){
+  const row = document.createElement('div');
+  row.className = 'fila';
+  row.innerHTML = '<label>Ingrediente<input data-nombre maxlength="64" placeholder="Ej. chile seco"></label><label>g / kg<input data-gramos type="number" min="0" max="10000" step="any" inputmode="decimal"></label><label>$ / kg<input data-precio type="number" min="0" max="1000000" step="any" inputmode="decimal"></label><label>Por lote<output data-lote></output></label><button type="button" class="boton" aria-label="Quitar ingrediente">×</button>';
+  row.querySelector('[data-nombre]').value = nombre;
+  row.querySelector('[data-gramos]').value = gramos;
+  row.querySelector('[data-precio]').value = precio;
+  row.querySelector('button').onclick = () => { row.remove(); actualizar(); };
+  filas.append(row);
+  return row;
+}
+function cargarFilas(lista){
+  filas.replaceChildren();
+  lista.forEach(agregarFila);
+  actualizar();
+}
+function actualizar(){
+  const kg = campoNumerico($('loteKg')), merma = campoNumerico($('merma')), extras = campoNumerico($('extras'));
+  const margenR = campoNumerico($('porMenudeo')), margenM = campoNumerico($('porMayoreo'));
+  const detalles = Array.from(filas.children,row => {
+    const nombre = row.querySelector('[data-nombre]').value.trim();
+    const gramos = campoNumerico(row.querySelector('[data-gramos]'));
+    const precio = campoNumerico(row.querySelector('[data-precio]'));
+    const cantidad = gramos * kg, costo = cantidad / 1000 * precio;
+    row.querySelector('[data-lote]').textContent = cantidad >= 1000 ? numero.format(cantidad / 1000) + ' kg' : numero.format(cantidad) + ' g';
+    return {nombre,gramos,precio,cantidad,costo};
+  });
+  const mezcla = detalles.reduce((s,r)=>s+r.cantidad,0) / 1000;
+  const terminado = mezcla * (1 - merma / 100);
+  const total = detalles.reduce((s,r)=>s+r.costo,extras);
+  const costoKg = terminado > 0 ? total / terminado : null;
+  const sugerido = margen => costoKg === null ? null : costoKg / (1 - margen / 100);
+  const precioR = sugerido(margenR), precioM = sugerido(margenM);
+  const pesos = v => v === null ? '—' : moneda.format(v);
+  $('costoKg').textContent = pesos(costoKg);
+  $('costoTotal').textContent = moneda.format(total) + ' por lote';
+  $('rendimiento').textContent = numero.format(terminado) + ' kg';
+  $('mermaKg').textContent = numero.format(mezcla - terminado) + ' kg de merma';
+  $('menudeo').textContent = pesos(precioR);
+  $('mayoreo').textContent = pesos(precioM);
+  $('margenMenudeo').textContent = numero.format(margenR) + '% de margen';
+  $('margenMayoreo').textContent = numero.format(margenM) + '% de margen';
+  datos = {detalles,terminado,total,costoKg,precioR,precioM,kg,merma};
+  $('guardar').disabled = demo || terminado <= 0;
+  $('imprimir').disabled = demo || terminado <= 0;
+}
+document.querySelector('main').addEventListener('input',actualizar);
+$('producto').addEventListener('change',()=>cargarFilas(ejemplos[$('producto').value]));
+$('agregar').onclick = () => { const row=agregarFila(); row.querySelector('input').focus(); actualizar(); };
+$('guardar').onclick = () => {
+  if (demo || datos.terminado <= 0) return;
+  try {
+    localStorage.setItem(claveLote,JSON.stringify({producto:$('producto').value,campos:paso.map(id=>$(id).value),filas:datos.detalles.map(d=>[d.nombre,d.gramos,d.precio])}));
+    $('estado').textContent = 'Lote guardado en este dispositivo.';
+  } catch (_) { $('estado').textContent = 'Este navegador no permitió guardar el lote.'; }
+};
+$('imprimir').onclick = () => {
+  if (demo || datos.terminado <= 0) return;
+  const ficha = $('ficha'); ficha.replaceChildren();
+  const texto = (padre,tag,valor) => { const el=document.createElement(tag);el.textContent=valor;padre.append(el);return el; };
+  texto(ficha,'h1','Ficha de producción · ' + $('producto').value);
+  texto(ficha,'p',new Intl.DateTimeFormat('es-MX',{dateStyle:'long'}).format(new Date()) + ($('referencia').value ? ' · ' + $('referencia').value : ''));
+  texto(ficha,'p',`${numero.format(datos.kg)} kg de mezcla base · ${numero.format(datos.terminado)} kg terminados · ${numero.format(datos.merma)}% de merma`);
+  texto(ficha,'p',`Costo del lote ${moneda.format(datos.total)} · por kg ${moneda.format(datos.costoKg)}`);
+  texto(ficha,'p',`Menudeo ${moneda.format(datos.precioR)}/kg · mayoreo ${moneda.format(datos.precioM)}/kg`);
+  const tabla=texto(ficha,'table',''), cabecera=texto(tabla,'tr','');
+  ['Ingrediente','g por lote','Costo'].forEach(x=>texto(cabecera,'th',x));
+  datos.detalles.forEach(d=>{const fila=texto(tabla,'tr','');[d.nombre,numero.format(d.cantidad),moneda.format(d.costo)].forEach(x=>texto(fila,'td',x));});
+  print();
+};
+const editable = $('config');
+editable.open = matchMedia('(min-width:766px)').matches;
+let guardado;
+try { if (!demo) guardado=JSON.parse(localStorage.getItem(claveLote)||'null'); } catch (_) {}
+if (guardado && Object.hasOwn(ejemplos,guardado.producto) && Array.isArray(guardado.campos) && Array.isArray(guardado.filas)) {
+  $('producto').value=guardado.producto;
+  paso.forEach((id,i)=>{ if(guardado.campos[i]!==undefined) $(id).value=guardado.campos[i]; });
+  cargarFilas(guardado.filas.filter(Array.isArray));
+} else cargarFilas(ejemplos[$('producto').value]);
+
+if (demo){
+  document.body.classList.add('demo');
+  $('estado').textContent = 'Guardar e imprimir están disponibles en el aula.';
+  for(const [id,tipo] of [['inscribir','vp-lotes-inscripcion'],['volver','vp-lotes-volver']]) {
+    if (enDemo) $(id).onclick = ev => { ev.preventDefault(); parent.postMessage(tipo,parent.location.origin); };
+  }
+  let vence = Date.now() + DURACION_DEMO;
+  try {
+    const anterior = Number(localStorage.getItem(claveDemo));
+    if (anterior > 0) vence = anterior;
+    else localStorage.setItem(claveDemo,String(vence));
+  } catch (_) {}
+  const fin = $('fin');
+  fin.addEventListener('cancel',ev=>ev.preventDefault());
+  function mostrarTiempo(){
+    const seg = Math.max(0,Math.ceil((vence-Date.now())/1000));
+    $('reloj').textContent = Math.floor(seg/60) + ':' + String(seg%60).padStart(2,'0');
+    if (!seg && !fin.open) fin.showModal();
+    return seg > 0;
+  }
+  if (mostrarTiempo()) {
+    const tic = setInterval(()=>{if(!mostrarTiempo())clearInterval(tic);},250);
+  }
+}
+</script>
+</body>
+</html>

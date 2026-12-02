@@ -1839,8 +1839,8 @@
 <!-- ============ HERRAMIENTA DEL CURSO ============ -->
 <style>
   .herr-section,.herr-overlay{
-    --herr-ink:#16263d;--herr-muted:#4c5e74;--herr-bg:#f5f7fb;
-    --herr-line:#dce4ef;--herr-amber:#f5bc48;
+    --herr-ink:#173426;--herr-muted:#4a6555;--herr-bg:#f4f6f0;
+    --herr-line:#dbe6d9;--herr-amber:#f5bc48;
     color:var(--herr-ink);
   }
   .herr-section{padding:36px 0;background:var(--blanco);}
@@ -1848,7 +1848,7 @@
     display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,270px);
     grid-template-areas:'info graph' 'cta graph';align-items:center;gap:16px 30px;
     background:var(--herr-bg);border:1px solid var(--herr-line);border-radius:22px;
-    padding:24px 28px;box-shadow:0 18px 34px -28px #16263d55;
+    padding:24px 28px;box-shadow:0 18px 34px -28px #17342655;
   }
   .herr-info{grid-area:info;min-width:0;}
   .herr-tag{
@@ -1865,7 +1865,7 @@
   }
   .herr-abrir:hover{background:#f7c968;}
   .herr-abrir svg,.herr-volver svg{width:16px;height:16px;flex:none;}
-  .herr-abrir:focus-visible,.herr-volver:focus-visible{outline:2px solid #315783;outline-offset:3px;}
+  .herr-abrir:focus-visible,.herr-volver:focus-visible{outline:2px solid #28603d;outline-offset:3px;}
   .herr-mini{color:var(--herr-muted);font-size:.76rem;font-weight:600;line-height:1.25;}
   .herr-grafica{
     grid-area:graph;min-width:0;background:#fff;border:1px solid var(--herr-line);
@@ -1906,7 +1906,7 @@
     background:var(--herr-bg);border:1px solid var(--herr-line);color:var(--herr-ink);
     white-space:nowrap;font:700 .79rem/1.2 'Inter',sans-serif;cursor:pointer;
   }
-  .herr-volver:hover{background:#e8edf5;}
+  .herr-volver:hover{background:#e9f2e7;}
   .herr-overlay iframe{
     flex:1 1 0;min-height:0;width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));
     margin-inline:env(safe-area-inset-left) env(safe-area-inset-right);border:0;background:var(--herr-bg);
@@ -1939,10 +1939,10 @@
             <stop offset="0" stop-color="#f5bc48" stop-opacity=".30"/>
             <stop offset="1" stop-color="#f5bc48" stop-opacity=".06"/>
           </linearGradient></defs>
-          <path d="M5 76H245 M5 49H245 M5 22H245" stroke="#e3e9f2"/>
+          <path d="M5 76H245 M5 49H245 M5 22H245" stroke="#dbe6d9"/>
           <path d="M5 76 C30 75 46 31 76 19 C99 10 127 9 148 9 C183 9 219 16 245 23 L245 76 Z" fill="url(#herrGradV4)"/>
-          <path d="M5 76 C30 75 46 31 76 19 C99 10 127 9 148 9 C183 9 219 16 245 23" stroke="#314b6e" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-          <circle cx="148" cy="9" r="5" fill="#f5bc48" stroke="#16263d" stroke-width="2"/>
+          <path d="M5 76 C30 75 46 31 76 19 C99 10 127 9 148 9 C183 9 219 16 245 23" stroke="#28603d" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+          <circle cx="148" cy="9" r="5" fill="#f5bc48" stroke="#173426" stroke-width="2"/>
         </svg>
       </div>
       <div class="herr-cta">
@@ -1972,9 +1972,9 @@
 </dialog>
 
 <script>
-const FUENTES_SIMULADOR_PARVADA = [
+const FUENTES_SIMULADOR_CURSO = [
   '/herramienta-gallinas.html',
-  'https://raw.githubusercontent.com/teccapitalweb/VISIONPECUARIA2/f4579fadc7acdd6917d182e21cda24d018486b91/herramienta-gallinas.html'
+  'https://raw.githubusercontent.com/teccapitalweb/VISIONPECUARIA2/8af321c8901c7138043fbfb91765461d0cfa83f1/herramienta-gallinas.html'
 ];
 (function(){
   var overlay = document.getElementById('herrOverlay');
@@ -1985,7 +1985,7 @@ const FUENTES_SIMULADOR_PARVADA = [
   var estadoTxt = document.getElementById('herrEstadoTxt');
   var spinner = document.getElementById('herrSpinner');
   if (!overlay || !abrir) return;
-  var FUENTES = FUENTES_SIMULADOR_PARVADA;
+  var FUENTES = FUENTES_SIMULADOR_CURSO;
   var cargado = false, cargando = false, overflowPrevio = '';
 
   function intentar(i){
@@ -4122,12 +4122,12 @@ body[data-slug="embutidos-artesanales"] .mc {
   .mc__tab { font-size: clamp(.56rem, 2vw, .70rem); padding-inline: 2px; }
 }
 .mc__curso-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
-.mc__curso-menu button{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 15px;text-align:left;color:#16263d;background:#fff;border:1px solid #dce4ef;border-radius:13px;cursor:pointer;font-family:inherit;font-size:.94rem;font-weight:700;line-height:1.2}
-.mc__curso-menu button[aria-pressed="true"]{background:#16263d;color:#fff;border-color:#16263d}
+.mc__curso-menu button{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 15px;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:13px;cursor:pointer;font-family:inherit;font-size:.94rem;font-weight:700;line-height:1.2}
+.mc__curso-menu button[aria-pressed="true"]{background:var(--a2);color:#fff;border-color:var(--a2)}
 .mc__curso-menu button svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
-.mc__curso-menu button:focus-visible{outline:2px solid #23518b;outline-offset:3px}
+.mc__curso-menu button:focus-visible{outline:2px solid var(--a);outline-offset:3px}
 .mc__parvada{position:relative;min-width:0}
-.mc__parvada iframe{width:100%;height:490px;display:block;border:1px solid #dce4ef;border-radius:16px;background:#f5f7fb}
+.mc__parvada iframe{width:100%;height:490px;display:block;border:1px solid var(--line2);border-radius:16px;background:var(--bg)}
 .mc__parvada iframe.cargando{visibility:hidden;position:absolute;top:0;left:0;pointer-events:none}
 @media(max-width:420px){.mc__curso-menu{gap:7px}.mc__curso-menu button{gap:7px;padding-inline:10px}.mc__curso-menu button svg{width:18px;height:18px}}
 </style>
@@ -4995,37 +4995,42 @@ function vistaMateriales() {
   ligarVista();
 }
 
+const HERRAMIENTAS_CURSO = {
+  'gallinas-de-postura': {nombre:'Simulador de Parvada',marca:'id="inAves"',listo:'#chartPostura svg'},
+  'embutidos-artesanales': {nombre:'Formulador de Lotes',marca:'id="loteKg"',listo:'#filas .fila'}
+};
 function vistaHerramienta() {
-  view.innerHTML = `<section class="mc__parvada" aria-label="Simulador de Parvada">
+  const herramienta = HERRAMIENTAS_CURSO[SLUG];
+  view.innerHTML = `<section class="mc__parvada" aria-label="${herramienta.nombre}">
     <div class="mc__card mc__empty" id="mc-parvada-estado" role="status">
-      <p id="mc-parvada-mensaje">Cargando el simulador…</p>
+      <p id="mc-parvada-mensaje">Cargando la herramienta…</p>
       <button class="mc__btn mc__btn--p" id="mc-parvada-reintentar" type="button" hidden>Reintentar</button>
     </div>
-    <iframe id="mc-parvada" class="cargando" title="Simulador de Parvada" allow="clipboard-write"></iframe>
+    <iframe id="mc-parvada" class="cargando" title="${herramienta.nombre}" allow="clipboard-write"></iframe>
   </section>`;
   const frame = $('#mc-parvada'), estado = $('#mc-parvada-estado'), btn = $('#mc-parvada-reintentar');
   const uid = USER.uid;
   const activa = () => ABIERTO && USER?.uid === uid && !!DATA && frame.isConnected && rutaActual().tab === 'herramienta';
   function errorCarga() {
     if (!activa()) return;
-    $('#mc-parvada-mensaje').textContent = 'No pudimos abrir el simulador. Revisa tu conexión e inténtalo de nuevo.';
+    $('#mc-parvada-mensaje').textContent = 'No pudimos abrir la herramienta. Revisa tu conexión e inténtalo de nuevo.';
     btn.hidden = false;
   }
   async function cargar() {
     btn.hidden = true;
-    $('#mc-parvada-mensaje').textContent = 'Cargando el simulador…';
-    for (const url of FUENTES_SIMULADOR_PARVADA) {
+    $('#mc-parvada-mensaje').textContent = 'Cargando la herramienta…';
+    for (const url of FUENTES_SIMULADOR_CURSO) {
       try {
         const res = await fetch(url, {cache:'no-store', signal:AbortSignal.timeout(8000)});
         if (!res.ok) continue;
         const html = await res.text();
         if (!activa()) return;
-        if (!html.includes('id="inAves"')) continue;
+        if (!html.includes(herramienta.marca)) continue;
         frame.addEventListener('load', () => {
           if (!activa()) return;
           const doc = frame.contentDocument;
           const pie = doc.querySelector('.pie');
-          if (!pie || !doc.querySelector('#chartPostura svg')) return errorCarga();
+          if (!pie || !doc.querySelector(herramienta.listo)) return errorCarga();
           estado.hidden = true;
           frame.classList.remove('cargando');
           let medidas = 0;

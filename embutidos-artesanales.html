@@ -693,6 +693,204 @@
   <div class="vt__rows"></div>
 </section>
 
+<!-- ============ HERRAMIENTA DEL CURSO ============ -->
+<style>
+  .herr-section,.herr-overlay{
+    --herr-ink:#30231e;--herr-muted:#71584c;--herr-bg:#faf5ef;
+    --herr-line:#e9d9cd;--herr-amber:#f8d394;
+    color:var(--herr-ink);
+  }
+  .herr-section{padding:36px 0;background:var(--blanco);}
+  .herr-card{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,270px);
+    grid-template-areas:'info graph' 'cta graph';align-items:center;gap:16px 30px;
+    background:var(--herr-bg);border:1px solid var(--herr-line);border-radius:22px;
+    padding:24px 28px;box-shadow:0 18px 34px -28px #30231e55;
+  }
+  .herr-info{grid-area:info;min-width:0;}
+  .herr-tag{
+    display:inline-block;color:#6c4a08;background:#f8e8db;border-radius:6px;
+    font-weight:700;font-size:.74rem;line-height:1.3;padding:4px 8px;margin-bottom:8px;
+  }
+  .herr-info h3{font:800 clamp(1.36rem,2.7vw,1.9rem)/1.08 'Archivo',sans-serif;letter-spacing:-.035em;margin:0 0 6px;}
+  .herr-info p{color:var(--herr-muted);font-size:.94rem;line-height:1.45;margin:0;}
+  .herr-cta{grid-area:cta;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;}
+  .herr-abrir{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    min-height:44px;padding:10px 16px;border:1px solid transparent;border-radius:10px;
+    background:var(--herr-amber);color:var(--herr-ink);font:750 .92rem/1.2 'Inter',sans-serif;cursor:pointer;
+  }
+  .herr-abrir:hover{background:#f6c77c;}
+  .herr-abrir svg,.herr-volver svg{width:16px;height:16px;flex:none;}
+  .herr-abrir:focus-visible,.herr-volver:focus-visible{outline:2px solid #a23f20;outline-offset:3px;}
+  .herr-mini{color:var(--herr-muted);font-size:.76rem;font-weight:600;line-height:1.25;}
+  .herr-grafica{
+    grid-area:graph;min-width:0;background:#fff;border:1px solid var(--herr-line);
+    border-radius:14px;padding:12px 14px 9px;
+  }
+  .herr-grafica span{display:block;color:var(--herr-muted);font-size:.73rem;line-height:1.25;}
+  .herr-grafica strong{display:block;font:800 1.35rem/1.15 'Archivo',sans-serif;margin-top:2px;}
+  .herr-grafica svg{width:100%;height:auto;display:block;margin-top:5px;}
+  @media(max-width:700px){
+    .herr-section{padding:24px 0;}
+    .herr-card{
+      grid-template-columns:minmax(0,1fr) minmax(94px,34%);grid-template-areas:'info graph' 'cta cta';
+      gap:12px 10px;padding:14px;border-radius:16px;
+    }
+    .herr-tag{font-size:.67rem;margin-bottom:6px;}
+    .herr-info h3{font-size:clamp(1.12rem,5.2vw,1.45rem);margin-bottom:5px;}
+    .herr-info p{font-size:.81rem;line-height:1.38;}
+    .herr-grafica{padding:8px 8px 6px;border-radius:10px;}
+    .herr-grafica span{font-size:.64rem;}
+    .herr-grafica strong{font-size:1.12rem;}
+    .herr-cta{display:grid;gap:6px;text-align:center;}
+    .herr-abrir{width:100%;}
+  }
+  .herr-overlay{
+    position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;
+    margin:0;padding:0 0 env(safe-area-inset-bottom);border:0;overflow:hidden;background:var(--herr-bg);
+  }
+  .herr-overlay[open]{display:flex;flex-direction:column;}
+  .herr-overlay::backdrop{background:var(--herr-ink);}
+  .herr-topbar{
+    display:flex;flex:none;align-items:center;justify-content:space-between;gap:10px;
+    padding:calc(6px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));
+    background:#fff;border-bottom:1px solid var(--herr-line);
+  }
+  .herr-titulo{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:750 .9rem/1.25 'Archivo',sans-serif;}
+  .herr-volver{
+    display:inline-flex;flex:none;align-items:center;gap:5px;min-height:44px;padding:6px 10px;border-radius:8px;
+    background:var(--herr-bg);border:1px solid var(--herr-line);color:var(--herr-ink);
+    white-space:nowrap;font:700 .79rem/1.2 'Inter',sans-serif;cursor:pointer;
+  }
+  .herr-volver:hover{background:#f8e8db;}
+  .herr-overlay iframe{
+    flex:1 1 0;min-height:0;width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+    margin-inline:env(safe-area-inset-left) env(safe-area-inset-right);border:0;background:var(--herr-bg);
+  }
+  .herr-estado{
+    flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    color:var(--herr-muted);font-family:'Inter',sans-serif;font-size:.95rem;text-align:center;padding:24px;
+  }
+  .herr-estado.ver{display:flex;}
+  .herr-spinner{
+    width:34px;height:34px;border-radius:50%;border:3px solid var(--herr-line);
+    border-top-color:#8a5b11;animation:herrGiro .8s linear infinite;
+  }
+  @keyframes herrGiro{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.herr-spinner{animation:none;}}
+</style>
+<section class="herr-section" id="herramienta" aria-label="Herramienta incluida en el curso">
+  <div class="wrap">
+    <div class="herr-card">
+      <div class="herr-info">
+        <span class="herr-tag">Incluido en el curso</span>
+        <h3>Formulador de Lotes</h3>
+        <p>Ajusta tu lote y calcula el rendimiento, el costo y el precio de venta.</p>
+      </div>
+      <div class="herr-grafica"><span>Ejemplo · base de carne</span><strong>5 kg</strong><span>Costos y precios en vivo</span></div>
+      <div class="herr-cta">
+        <button class="herr-abrir" type="button" aria-haspopup="dialog">
+          Probar gratis
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+        </button>
+        <span class="herr-mini">3 min de prueba &middot; sin registro</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<dialog class="herr-overlay" id="herrOverlay" aria-label="Formulador de Lotes">
+  <div class="herr-topbar">
+    <button class="herr-volver" id="herrVolver" type="button" autofocus>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5m6 6-6-6 6-6"/></svg>
+      Volver al curso
+    </button>
+    <span class="herr-titulo">Vista de prueba</span>
+  </div>
+  <div class="herr-estado" id="herrEstado">
+    <div class="herr-spinner" id="herrSpinner" aria-hidden="true"></div>
+    <span id="herrEstadoTxt" role="status">Cargando el formulador&hellip;</span>
+  </div>
+  <iframe id="herrFrame" title="Formulador de Lotes" data-demo="1" style="display:none"></iframe>
+</dialog>
+
+<script>
+const FUENTES_SIMULADOR_CURSO = [
+  '/herramienta-embutidos.html',
+  'https://raw.githubusercontent.com/teccapitalweb/VISIONPECUARIA2/8af321c8901c7138043fbfb91765461d0cfa83f1/herramienta-embutidos.html'
+];
+(function(){
+  var overlay = document.getElementById('herrOverlay');
+  var frame = document.getElementById('herrFrame');
+  var abrir = document.querySelector('.herr-abrir');
+  var volver = document.getElementById('herrVolver');
+  var estado = document.getElementById('herrEstado');
+  var estadoTxt = document.getElementById('herrEstadoTxt');
+  var spinner = document.getElementById('herrSpinner');
+  if (!overlay || !abrir) return;
+  var FUENTES = FUENTES_SIMULADOR_CURSO;
+  var cargado = false, cargando = false, overflowPrevio = '';
+
+  function intentar(i){
+    if (i >= FUENTES.length){
+      cargando = false;
+      spinner.style.display = 'none';
+      estadoTxt.innerHTML = 'No se pudo cargar el formulador.<br>Revisa tu conexi&oacute;n e int&eacute;ntalo de nuevo.';
+      var btn = document.createElement('button');
+      btn.className = 'herr-volver'; btn.type = 'button'; btn.textContent = 'Reintentar';
+      btn.addEventListener('click', function(){ btn.remove(); cargar(); });
+      estado.appendChild(btn);
+      return;
+    }
+    fetch(FUENTES[i], {cache:'no-store'})
+      .then(function(r){ if (!r.ok) throw 0; return r.text(); })
+      .then(function(html){
+        if (html.indexOf('id="loteKg"') === -1) throw 0; /* el hosting devolvió otra página */
+        frame.addEventListener('load', function(){
+          cargado = true; cargando = false;
+          estado.classList.remove('ver');
+          frame.style.display = '';
+        }, {once:true});
+        frame.srcdoc = html;
+      })
+      .catch(function(){ intentar(i + 1); });
+  }
+  function cargar(){
+    if (cargado || cargando) return;
+    cargando = true;
+    estado.classList.add('ver');
+    spinner.style.display = '';
+    estadoTxt.innerHTML = 'Cargando el formulador&hellip;';
+    intentar(0);
+  }
+  abrir.addEventListener('click', function(){
+    overflowPrevio = document.body.style.overflow;
+    overlay.showModal();
+    document.body.style.overflow = 'hidden';
+    cargar();
+  });
+  function mostrarSeccionCurso(id){
+    overlay.close();
+    window.location.hash = id;
+    document.getElementById(id)?.scrollIntoView({block:'start'});
+  }
+  volver.addEventListener('click', function(){
+    mostrarSeccionCurso('herramienta');
+  });
+  window.addEventListener('message', function(ev){
+    if (ev.origin !== window.location.origin || ev.source !== frame.contentWindow || !overlay.open) return;
+    if (ev.data === 'vp-lotes-inscripcion') mostrarSeccionCurso('inscribete');
+    if (ev.data === 'vp-lotes-volver') mostrarSeccionCurso('herramienta');
+  });
+  overlay.addEventListener('close', function(){
+    document.body.style.overflow = overflowPrevio;
+    abrir.focus({preventScroll:true});
+  });
+})();
+</script>
+
+
 <!-- ═══════ FAQ ═══════ -->
 <section class="faq">
   <div class="container">
@@ -764,7 +962,7 @@
 </section>
 
 <!-- ═══════ CTA FINAL ═══════ -->
-<section class="cta-final">
+<section class="cta-final" id="inscribete">
   <div class="container">
     <div class="cta-card">
       <div class="cta-badge">🔥 Inscripciones abiertas</div>
@@ -2429,6 +2627,15 @@ body[data-slug="embutidos-artesanales"] .mc {
   .mc__tabs { gap: 2px; padding-inline: 3px; }
   .mc__tab { font-size: clamp(.56rem, 2vw, .70rem); padding-inline: 2px; }
 }
+.mc__curso-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.mc__curso-menu button{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 15px;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:13px;cursor:pointer;font-family:inherit;font-size:.94rem;font-weight:700;line-height:1.2}
+.mc__curso-menu button[aria-pressed="true"]{background:var(--a2);color:#fff;border-color:var(--a2)}
+.mc__curso-menu button svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+.mc__curso-menu button:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+.mc__parvada{position:relative;min-width:0}
+.mc__parvada iframe{width:100%;height:490px;display:block;border:1px solid var(--line2);border-radius:16px;background:var(--bg)}
+.mc__parvada iframe.cargando{visibility:hidden;position:absolute;top:0;left:0;pointer-events:none}
+@media(max-width:420px){.mc__curso-menu{gap:7px}.mc__curso-menu button{gap:7px;padding-inline:10px}.mc__curso-menu button svg{width:18px;height:18px}}
 </style>
 
 <div class="mc solo" id="mi-curso" hidden role="dialog" aria-modal="true" aria-labelledby="mc-titulo">
@@ -2488,6 +2695,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 const I = {
   casa: '<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>',
   clases: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>',
+  herramienta: '<svg viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-5 3 2 5-6"/></svg>',
   doc: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
   gallo: '<svg viewBox="0 0 24 24"><path d="M5 13a7 7 0 0 1 14 0v1l3 2-3 2v1H5zM8 6V4a1.5 1.5 0 0 1 3 0v2m0-1a1.5 1.5 0 1 1 3 0v1m-5 7h.01m5-.01h.01"/></svg>',
   user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
@@ -2659,8 +2867,8 @@ if (PAGO || location.hash.startsWith('#mi-curso') || /[?&]mi-curso\b/.test(locat
 // ─── Navegación ──────────────────────────────────────────────────────────────
 const TABS = [
   { id: 'inicio', t: 'Inicio', lado: 'Mi curso', i: 'casa' },
-  { id: 'clases', t: 'Clases', lado: 'Temario', i: 'clases' },
-  { id: 'materiales', t: 'Materiales', lado: 'Materiales', i: 'doc' },
+  { id: 'curso', t: 'Curso', lado: 'Curso', i: 'clases' },
+  { id: 'herramienta', t: 'Herramienta', lado: 'Herramienta', i: 'herramienta' },
   { id: 'gallo', t: 'Mi Gallo IA', lado: 'Mi Gallo IA', i: 'gallo' },
   { id: 'certificado', t: 'Certificado', lado: 'Mi certificado', i: 'cert' }
 ];
@@ -2668,9 +2876,11 @@ const TABS_MOVIL = [...TABS.filter(t => t.id !== 'certificado'), { id: 'cuenta',
 const RUTAS = [...TABS.map(t => t.id), 'cuenta'];
 function rutaActual() {
   const h = location.hash;
-  let m = h.match(/^#mi-curso\/clase\/(.+)$/); if (m) return { tab: 'clases', clase: decodeURIComponent(m[1]) };
+  let m = h.match(/^#mi-curso\/clase\/(.+)$/); if (m) return { tab: 'curso', clase: decodeURIComponent(m[1]) };
   m = h.match(/^#mi-curso\/oferta\/([a-z0-9-]+)$/);
-  if (m) return { tab: 'clases', oferta: (RECOMENDADOS[SLUG] || []).find(c => c.slug === m[1]) };
+  if (m) return { tab: 'curso', oferta: (RECOMENDADOS[SLUG] || []).find(c => c.slug === m[1]) };
+  if (h === '#mi-curso/materiales' || h === '#mi-curso/curso/materiales') return { tab: 'curso', apartado: 'materiales' };
+  if (h === '#mi-curso/clases') return { tab: 'curso' };
   m = h.match(/^#mi-curso\/([a-z]+)$/); if (m && RUTAS.includes(m[1])) return { tab: m[1] };
   return { tab: 'inicio' };
 }
@@ -2719,6 +2929,7 @@ function cargando() { view.innerHTML = '<div class="mc__spin mc__spin--d"></div>
 
 async function render() {
   await detener();
+  if (!ABIERTO) return;
   window.vpActividadCursos?.sincronizar();
   const r = rutaActual();
   $('#mc-body').scrollTop = 0;
@@ -2744,13 +2955,17 @@ async function render() {
   }
   if (!DATA) {
     root.classList.add('solo'); cargando();
+    const uid = USER.uid, ruta = location.hash;
     try {
-      [DATA, ESTADO] = await Promise.all([
+      const [curso, estado] = await Promise.all([
         api('/alumno/curso/' + encodeURIComponent(SLUG)),
         api('/alumno/estado').catch(() => null)
       ]);
+      if (!ABIERTO || USER?.uid !== uid || location.hash !== ruta) return;
+      DATA = curso; ESTADO = estado;
     }
     catch (e) {
+      if (!ABIERTO || USER?.uid !== uid || location.hash !== ruta) return;
       if (e.status === 403 && PAGO && PAGO.reintentar > 0) {   // el pago ya está confirmado; la compra termina de registrarse
         PAGO.reintentar--; view.innerHTML = '<div class="mc__card mc__auth" style="text-align:center"><div class="mc__spin mc__spin--d" style="margin:6px auto 16px"></div><h2>Activando tu acceso…</h2><p class="mc__sub">Tu pago está confirmado. Un momento.</p></div>';
         await espera(1800); return render();
@@ -2766,8 +2981,8 @@ async function render() {
   pintarNav(r.tab);
   if (r.oferta) return location.replace(enlaceRecomendado(r.oferta));
   if (r.clase) return vistaClase(r.clase);
-  if (r.tab === 'clases') return vistaClases();
-  if (r.tab === 'materiales') return vistaMateriales();
+  if (r.tab === 'curso') return r.apartado === 'materiales' ? vistaMateriales() : vistaClases();
+  if (r.tab === 'herramienta') return vistaHerramienta();
   if (r.tab === 'gallo') return vistaGallo();
   if (r.tab === 'cuenta') return vistaCuenta();
   if (r.tab === 'certificado') return vistaCertificado();
@@ -3067,9 +3282,15 @@ function vistaInicio() {
 }
 
 // ─── Clases (temario) ───────────────────────────────────────────────────────
+function menuCurso(activo) {
+  return `<nav class="mc__curso-menu" aria-label="Contenido del curso">
+    <button type="button" data-ir="curso" aria-pressed="${activo === 'clases'}">${I.clases} Clases</button>
+    <button type="button" data-ir="curso/materiales" aria-pressed="${activo === 'materiales'}">${I.doc} Materiales</button>
+  </nav>`;
+}
 function vistaClases() {
   const d = DATA, sig = siguiente();
-  view.innerHTML = `<div class="mc__cols"><div>
+  view.innerHTML = `${menuCurso('clases')}<div class="mc__cols"><div>
     ${tarjetaSexaje()}
     <span class="mc__eyebrow">Ruta de aprendizaje</span>
     <div class="mc__sh" style="margin-top:4px"><h2>Temario del curso</h2><b>${contar(d.clases.length, 'clase')}</b></div>
@@ -3269,7 +3490,7 @@ function vistaMateriales() {
   const mats = todos.filter(m => m.disponible);
   const tipos = [...new Set(mats.map(m => (TIPO_MAT[m.tipo] || 'Documento').toLowerCase()))];
   const resumen = tipos.length === 1 ? (tipos[0] === 'presentación' ? 'presentaciones' : tipos[0] + 's') : 'archivos';
-  view.innerHTML = `<section class="mc__mhero">
+  view.innerHTML = `${menuCurso('materiales')}<section class="mc__mhero">
       <h2>Materiales del curso</h2>
       <p>Abre las presentaciones y los archivos de apoyo o descárgalos para estudiar.</p>
       <div class="box"><b>${mats.length}</b><div><span>${mats.length === 1 ? 'recurso disponible' : resumen + ' disponibles'}</span></div></div>
@@ -3278,6 +3499,64 @@ function vistaMateriales() {
       <div class="mc__mnote">${I.escudo}<span>Cada archivo se entrega solo a tu cuenta con acceso al curso. Puedes abrirlo las veces que quieras.</span></div>`
     : '<div class="mc__card mc__empty"><h2>Sin materiales por ahora</h2><p>Cuando se publiquen las guías y herramientas del curso, aparecerán aquí para descargar.</p></div>'}`;
   ligarVista();
+}
+
+const HERRAMIENTAS_CURSO = {
+  'gallinas-de-postura': {nombre:'Simulador de Parvada',marca:'id="inAves"',listo:'#chartPostura svg'},
+  'embutidos-artesanales': {nombre:'Formulador de Lotes',marca:'id="loteKg"',listo:'#filas .fila'}
+};
+function vistaHerramienta() {
+  const herramienta = HERRAMIENTAS_CURSO[SLUG];
+  view.innerHTML = `<section class="mc__parvada" aria-label="${herramienta.nombre}">
+    <div class="mc__card mc__empty" id="mc-parvada-estado" role="status">
+      <p id="mc-parvada-mensaje">Cargando la herramienta…</p>
+      <button class="mc__btn mc__btn--p" id="mc-parvada-reintentar" type="button" hidden>Reintentar</button>
+    </div>
+    <iframe id="mc-parvada" class="cargando" title="${herramienta.nombre}" allow="clipboard-write"></iframe>
+  </section>`;
+  const frame = $('#mc-parvada'), estado = $('#mc-parvada-estado'), btn = $('#mc-parvada-reintentar');
+  const uid = USER.uid;
+  const activa = () => ABIERTO && USER?.uid === uid && !!DATA && frame.isConnected && rutaActual().tab === 'herramienta';
+  function errorCarga() {
+    if (!activa()) return;
+    $('#mc-parvada-mensaje').textContent = 'No pudimos abrir la herramienta. Revisa tu conexión e inténtalo de nuevo.';
+    btn.hidden = false;
+  }
+  async function cargar() {
+    btn.hidden = true;
+    $('#mc-parvada-mensaje').textContent = 'Cargando la herramienta…';
+    for (const url of FUENTES_SIMULADOR_CURSO) {
+      try {
+        const res = await fetch(url, {cache:'no-store', signal:AbortSignal.timeout(8000)});
+        if (!res.ok) continue;
+        const html = await res.text();
+        if (!activa()) return;
+        if (!html.includes(herramienta.marca)) continue;
+        frame.addEventListener('load', () => {
+          if (!activa()) return;
+          const doc = frame.contentDocument;
+          const pie = doc.querySelector('.pie');
+          if (!pie || !doc.querySelector(herramienta.listo)) return errorCarga();
+          estado.hidden = true;
+          frame.classList.remove('cargando');
+          let medidas = 0;
+          const ajustar = () => {
+            const alto = Math.ceil(pie.getBoundingClientRect().bottom + doc.defaultView.scrollY) + 4;
+            if (alto > 0 && alto !== medidas) { medidas = alto; frame.style.height = alto + 'px'; }
+          };
+          ajustar();
+          const resize = new doc.defaultView.ResizeObserver(ajustar);
+          resize.observe(doc.querySelector('.wrap'));
+          resize.observe(pie);
+        }, {once:true});
+        frame.srcdoc = html;
+        return;
+      } catch (_) { if (!activa()) return; }
+    }
+    errorCarga();
+  }
+  btn.onclick = cargar;
+  cargar();
 }
 
 // ─── Certificado ────────────────────────────────────────────────────────────
@@ -3393,7 +3672,7 @@ function vistaCuenta() {
 // ─── Clase (reproductor) ────────────────────────────────────────────────────
 async function vistaClase(id) {
   const d = DATA, idx = d.clases.findIndex(c => c.id === id), cl = d.clases[idx];
-  if (!cl || cl.estado !== 'publicada') { history.replaceState({ mc: 1 }, '', '#mi-curso/clases'); return vistaClases(); }
+  if (!cl || cl.estado !== 'publicada') { history.replaceState({ mc: 1 }, '', '#mi-curso/curso'); return vistaClases(); }
   const pubs = d.clases.filter(c => c.estado === 'publicada'), k = pubs.findIndex(c => c.id === id);
   const prev = pubs[k - 1], next = pubs[k + 1], pc = (d.progreso.clases || {})[id] || {};
   const mats = d.materiales.filter(m => m.disponible && (m.claseId === id || (cl.materialesIds || []).includes(m.id)));
