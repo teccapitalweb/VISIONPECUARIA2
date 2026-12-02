@@ -1278,6 +1278,12 @@
 <style id="estilos-ya-compre-y-testimonios">
 /* Acceso discreto para alumnos que ya pagaron (landings de cursos) */
 .ya-compre-wrap { text-align: center; margin-top: 10px; }
+.hero-enlaces { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; }
+.hero-demo-link {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: #225b2b; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+}
+.hero-demo-link:focus-visible { outline: 2px solid #225b2b; outline-offset: 3px; }
 .ya-compre {
   display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 8px 14px;
   font: 600 14px/1.2 'Inter', system-ui, sans-serif; color: #2e7d32; text-decoration: none;
@@ -1423,22 +1429,6 @@
     overflow-wrap: anywhere;
   }
 
-  .compra-final-wow .cierre--ultimas {
-    display: block;
-    padding: 12px max(8px, calc((100% - 230px) / 2));
-    font-size: clamp(.9rem, 4.4vw, 1.0625rem);
-    line-height: 1.22;
-  }
-  .compra-final-wow .cierre--ultimas .cierre__txt {
-    font-size: inherit;
-    line-height: inherit;
-  }
-  .compra-final-wow .cierre--ultimas .cierre__txt b { white-space: nowrap; }
-  .compra-final-wow .cierre--ultimas .cierre__dot {
-    display: inline-block;
-    margin-inline-end: 7px;
-    vertical-align: .12em;
-  }
   .compra-final-wow .compra-cta-mega {
     gap: 10px;
     padding: clamp(18px, 5.9vw, 26px) clamp(10px, 3.2vw, 24px);
@@ -1494,7 +1484,6 @@
 
 <!-- ============ HERO NUEVO ============ -->
 <section class="hero-nuevo">
-    <div data-cierre></div>
 <div class="hero-badges-top">
     <span class="badge-oferta">🔥 OFERTA POR LANZAMIENTO</span>
     <span class="badge-cupos">⚡ Cupo limitado</span>
@@ -1528,7 +1517,7 @@
         </button>
       </div>
       <div class="hero-video-etiqueta">
-        📹 Preview del curso
+        📹 Vista previa del curso
       </div>
     </div>
 
@@ -1550,7 +1539,7 @@
 
       <div class="hero-beneficios-rapidos">
         <div class="benef"><span>✓</span> 5 clases pregrabadas, a tu ritmo</div>
-        <div class="benef"><span>✓</span> Grabaciones con acceso permanente</div>
+        <div class="benef"><span>✓</span> Acceso inmediato al confirmar tu pago</div>
         <div class="benef"><span>✓</span> Certificado con QR verificable</div>
       </div>
 
@@ -1562,7 +1551,10 @@
       <div class="hero-garantia-mini">
         🛡️ Garantía de satisfacción 7 días · Pago seguro con Stripe
       </div>
-      <div class="ya-compre-wrap"><a class="ya-compre" href="#mi-curso"><svg width="16" height="16" style="width:16px;height:16px;flex:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>Ya compré · Entrar a mi curso</a></div>
+      <div class="ya-compre-wrap hero-enlaces">
+        <a class="hero-demo-link" href="#herramienta">Probar herramienta</a>
+        <a class="ya-compre" href="#mi-curso"><svg width="16" height="16" style="width:16px;height:16px;flex:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>Ya compré · Entrar a mi curso</a>
+      </div>
     </div>
   </div>
 </section>
@@ -1685,8 +1677,8 @@
     <!-- TAB: QUÉ INCLUYE -->
     <div class="tab-panel" id="tab-incluye">
       <ul class="compra-lista">
-        <li>✅ 5 clases pregrabadas con el ponente, a tu ritmo</li>
-        <li>✅ Todas las clases quedan grabadas · acceso permanente</li>
+        <li>✅ 5 clases pregrabadas con acceso permanente</li>
+        <li>✅ Simulador de Parvada y Mi Gallo IA en el aula</li>
         <li>✅ Manual de Manejo Avícola en PDF descargable</li>
         <li>✅ Corrida Financiera Avícola en Excel (proyección real)</li>
         <li>✅ Herramientas profesionales: formatos, checklist y registros</li>
@@ -2226,7 +2218,7 @@ const FUENTES_SIMULADOR_CURSO = [
     <div class="compra-header">
       <span class="compra-badge">🎁 INSCRIPCIONES ABIERTAS</span>
       <h2>Profesionaliza tu parvada y produce huevo rentable</h2>
-      <p>Curso pregrabado · Acceso inmediato · A tu ritmo</p>
+      <p>Curso pregrabado · Acceso inmediato al confirmar tu pago</p>
     </div>
 
     <div class="compra-precio-mega">
@@ -2242,8 +2234,8 @@ const FUENTES_SIMULADOR_CURSO = [
     </div>
 
     <ul class="compra-lista">
-      <li>✅ 5 clases pregrabadas con el ponente, a tu ritmo</li>
-      <li>✅ Todas las clases quedan grabadas · acceso permanente</li>
+      <li>✅ 5 clases pregrabadas con acceso permanente</li>
+      <li>✅ Simulador de Parvada y Mi Gallo IA en el aula</li>
       <li>✅ Manual de Manejo Avícola en PDF descargable</li>
       <li>✅ Corrida Financiera Avícola en Excel</li>
       <li>✅ Herramientas profesionales: formatos y registros</li>
@@ -2253,7 +2245,6 @@ const FUENTES_SIMULADOR_CURSO = [
       <li>✅ Garantía de satisfacción de 7 días</li>
     </ul>
 
-    <div data-cierre></div>
     <button class="compra-cta-mega" data-action="inscribir">
       QUIERO MI LUGAR
       <span>→</span>
@@ -2849,7 +2840,6 @@ actualizarPreciosDesdeFirestore();
 </script>
 
 
-<script src="/contador-cierre.js" defer></script>
 <script type="application/json" id="vt-datos-gallinas-de-postura">
 {
   "curso": "gallinas-de-postura",

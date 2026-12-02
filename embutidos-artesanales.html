@@ -107,7 +107,6 @@
   margin-bottom: 24px;
 }
 
-.hero__offer .cierre { margin-block: 0; }
 .hero__badges { margin-bottom: 0; }
 .hero__grid > .hero__title { grid-area: title; }
 .hero__content { grid-area: content; }
@@ -137,6 +136,12 @@
 <style id="estilos-ya-compre-y-testimonios">
 /* Acceso discreto para alumnos que ya pagaron (landings de cursos) */
 .ya-compre-wrap { text-align: center; margin-top: 10px; }
+.hero-enlaces { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.hero-demo-link {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: #8a3416; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+}
+.hero-demo-link:focus-visible { outline: 2px solid #8a3416; outline-offset: 3px; }
 .ya-compre {
   display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 8px 14px;
   font: 600 14px/1.2 'Inter', system-ui, sans-serif; color: #2e7d32; text-decoration: none;
@@ -254,23 +259,6 @@
     overflow-wrap: anywhere;
   }
 
-  .cta-final .cierre--ultimas {
-    display: block;
-    padding: 12px max(8px, calc((100% - 230px) / 2));
-    font-size: clamp(.9rem, 4.4vw, 1.0625rem);
-    line-height: 1.22;
-  }
-  .cta-final .cierre--ultimas .cierre__txt {
-    font-size: inherit;
-    line-height: inherit;
-  }
-  .cta-final .cierre--ultimas .cierre__txt b { white-space: nowrap; }
-  .cta-final .cierre--ultimas .cierre__dot {
-    display: inline-block;
-    margin-inline-end: 7px;
-    vertical-align: .12em;
-  }
-
   .cta-final .btn-inscribirme--big {
     gap: 10px;
     padding: clamp(18px, 5.9vw, 26px) clamp(10px, 3.2vw, 24px);
@@ -331,7 +319,6 @@
   <div class="grid-bg"></div>
   <div class="container hero__grid">
     <div class="hero__offer">
-      <div data-cierre></div>
       <div class="hero__badges">
         <span class="badge badge--offer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 6 1-4.5 4.5 1 6-5.5-3-5.5 3 1-6L3 9l6-1z"/></svg>
@@ -362,7 +349,7 @@
       </div>
       <p class="hero__video-label">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-        Preview del curso
+        Vista previa del curso
       </p>
     </div>
 
@@ -393,13 +380,13 @@
           <span class="perk-check">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
           </span>
-          Acceso inmediato al aula
+          Acceso inmediato al confirmar tu pago
         </li>
         <li>
           <span class="perk-check">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
           </span>
-          Videos on-demand para siempre
+          6 clases pregrabadas, a tu ritmo
         </li>
         <li>
           <span class="perk-check">
@@ -418,7 +405,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         Garantía de satisfacción 7 días · Pago seguro con Stripe
       </p>
-      <div class="ya-compre-wrap" style="text-align:left"><a class="ya-compre" href="#mi-curso"><svg width="16" height="16" style="width:16px;height:16px;flex:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>Ya compré · Entrar a mi curso</a></div>
+      <div class="ya-compre-wrap hero-enlaces">
+        <a class="hero-demo-link" href="#herramienta">Probar herramienta</a>
+        <a class="ya-compre" href="#mi-curso"><svg width="16" height="16" style="width:16px;height:16px;flex:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>Ya compré · Entrar a mi curso</a>
+      </div>
     </div>
   </div>
 </section>
@@ -543,8 +533,8 @@
       <div class="incluye-grid">
         <div class="incluye-card">
           <div class="incluye-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></div>
-          <h4>6 videoclases on-demand</h4>
-          <p>Desde tu casa cuando tú quieras. Sin fecha de expiración.</p>
+          <h4>6 clases pregrabadas</h4>
+          <p>Acceso permanente y ayuda de Maestro de Lotes en el aula.</p>
         </div>
         <div class="incluye-card">
           <div class="incluye-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
@@ -553,8 +543,8 @@
         </div>
         <div class="incluye-card">
           <div class="incluye-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 7v10M16 7v10M3 12h18"/></svg></div>
-          <h4>Excel de costeo</h4>
-          <p>Calculadora de costos y precio de venta con márgenes editables.</p>
+          <h4>Formulador de Lotes y Excel</h4>
+          <p>Calcula rendimiento, costo por kilo y precio de venta.</p>
         </div>
         <div class="incluye-card">
           <div class="incluye-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg></div>
@@ -945,7 +935,7 @@ const FUENTES_SIMULADOR_CURSO = [
           <span>¿Es 100% online? ¿Cuándo tengo acceso?</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </summary>
-        <p>Sí, el curso es on-demand y accedes al aula desde el momento en que confirmas tu pago. Puedes ver los videos cuantas veces necesites, en el orden que quieras, sin fecha de expiración.</p>
+        <p>Sí. Las clases están pregrabadas y quedan disponibles al confirmarse tu pago. Puedes verlas a tu ritmo, con acceso permanente.</p>
       </details>
       <details class="faq-item">
         <summary>
@@ -1007,15 +997,14 @@ const FUENTES_SIMULADOR_CURSO = [
           <span class="save-txt">Ahorras <b data-ahorro>$500 pesos</b></span><span class="save-off"><span data-descuento>48%</span> OFF</span>
         </div>
       </div>
-      <p class="cta-sub">Pago único · Acceso inmediato desde tu casa</p>
+      <p class="cta-sub">Pago único · Acceso inmediato al confirmar tu pago</p>
 
       <ul class="cta-list">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>6 videoclases on-demand para siempre</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>6 clases pregrabadas y Maestro de Lotes</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Recetario PDF + Excel de costeo</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Certificado IPCIL con QR verificable</li>
       </ul>
 
-      <div data-cierre></div>
       <button class="btn-inscribirme btn-inscribirme--big" data-action="inscribir">
         <span>QUIERO MI LUGAR</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
@@ -1385,7 +1374,6 @@ cargarDatosCurso();
 
 <!-- checkout-curso.js desconectado: el pago va inline, directo a Stripe -->
 
-<script src="/contador-cierre.js" defer></script>
 <script type="application/json" id="vt-datos-embutidos-artesanales">
 {
   "curso": "embutidos-artesanales",
