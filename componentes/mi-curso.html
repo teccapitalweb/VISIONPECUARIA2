@@ -756,8 +756,7 @@ body[data-slug="embutidos-artesanales"] .mc {
 .mc__gallo { width: min(100%, 740px); margin-inline: auto; display: grid; overflow: hidden; }
 .mc__gallo-header { display: flex; align-items: center; gap: 12px; padding: 13px 16px; background: var(--tint); border-bottom: 1px solid var(--line2); }
 .mc__gallo-header img { width: 44px; height: 48px; object-fit: contain; flex: none; }
-.mc__gallo-avatar { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border-radius: 13px; background: var(--card); color: var(--a2); }
-.mc__gallo-avatar svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mc__gallo-header .mc__maestro-imagen { width: 56px; height: 56px; }
 .mc__gallo-header h2 { font-size: 1.25rem; margin: 0; color: var(--ink); }
 .mc__gallo-header p { font-size: .78rem; margin: 3px 0 0; color: var(--soft); }
 .mc__gallo-log { min-height: 180px; height: clamp(180px, 37vh, 400px); height: clamp(180px, 37dvh, 400px); overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
@@ -832,6 +831,8 @@ const CFG = { apiKey: "AIzaSyDQXkIo-BWPIeLZzHeTMN986WMDn0TrTJU", authDomain: "vi
   storageBucket: "visionpecuaria-vip.firebasestorage.app", messagingSenderId: "978318807782", appId: "1:978318807782:web:626e67bb30795c15b02127" };
 const PORTADAS_BASE = 'https://cdn.jsdelivr.net/gh/teccapitalweb/VISIONPECUARIA2@main/portadas/';
 const GALLO_IMAGEN = 'https://cdn.jsdelivr.net/gh/teccapitalweb/VISIONPECUARIA2@ecc78826b559e84d6739deafc4eec00c77294cce/assets/brand/mi-gallo-ia.png';
+const MAESTRO_IMAGEN = 'https://cdn.jsdelivr.net/gh/teccapitalweb/VISIONPECUARIA2@7eefc19fa2cfeec22df477acc91dc8452db77531/assets/brand/maestro-de-lotes.png';
+const MAESTRO_IMAGEN_RESPALDO = 'https://raw.githubusercontent.com/teccapitalweb/VISIONPECUARIA2/7eefc19fa2cfeec22df477acc91dc8452db77531/assets/brand/maestro-de-lotes.png';
 const PORTADAS = { 'gallinas-de-postura': 'gallinas-', 'embutidos-artesanales': 'embutidos-' };
 const portadaDe = (i) => (PORTADAS[SLUG] && i >= 0 && i < 5) ? PORTADAS_BASE + PORTADAS[SLUG] + (i + 1) + '.jpg' : '';
 const portadaMat = (i, m) => m?.miniatura || ((PORTADAS[SLUG] && i >= 0 && i < 5) ? PORTADAS_BASE + 'mat-' + PORTADAS[SLUG] + (i + 1) + '.jpg' : '');
@@ -1595,7 +1596,7 @@ function vistaGallo() {
   }
   view.innerHTML = `<section class="mc__card mc__gallo" aria-labelledby="mc-gallo-title">
     <header class="mc__gallo-header">
-      ${CHAT_CURSO.icono === 'gallo' ? `<img src="${GALLO_IMAGEN}" alt="" width="44" height="48">` : `<span class="mc__gallo-avatar" aria-hidden="true">${I[CHAT_CURSO.icono]}</span>`}
+      ${CHAT_CURSO.icono === 'gallo' ? `<img src="${GALLO_IMAGEN}" alt="" width="44" height="48">` : '<img class="mc__maestro-imagen" alt="" width="56" height="56" decoding="async">'}
       <div><h2 id="mc-gallo-title">${esc(CHAT_CURSO.nombre)}</h2><p>${esc(CHAT_CURSO.descripcion)}</p></div>
       <a class="mc__gallo-ayuda" href="${WA}?text=${encodeURIComponent('Hola, soy alumno de ' + DATA.curso.nombre + ' y tengo una duda.')}" target="_blank" rel="noopener">Soporte humano</a>
     </header>
@@ -1607,6 +1608,11 @@ function vistaGallo() {
     </form>
     <p class="mc__gallo-status" role="status" data-gallo-estado></p>
   </section>`;
+  const maestro = view.querySelector('.mc__maestro-imagen');
+  if (maestro) {
+    maestro.addEventListener('error', () => { maestro.src = MAESTRO_IMAGEN_RESPALDO; }, { once: true });
+    maestro.src = MAESTRO_IMAGEN;
+  }
   const form = view.querySelector('.mc__gallo-form');
   const entrada = form.querySelector('[data-gallo-pregunta]');
   entrada.value = GALLO_CHAT.borrador;
