@@ -1841,51 +1841,69 @@
   .herr-section,.herr-overlay{
     --herr-ink:#173426;--herr-muted:#4a6555;--herr-bg:#f4f6f0;
     --herr-line:#dbe6d9;--herr-amber:#f5bc48;
+    --herr-accent:#28603d;--herr-button-hover:#f7c968;
+    --herr-panel:#12382d;--herr-panel-halo:#306c53;--herr-panel-line:#467663;
+    --herr-panel-muted:#cfe6d8;--herr-neon:#d5ffeb;--herr-glow:#98f3cf73;
     color:var(--herr-ink);
   }
-  .herr-section{padding:36px 0;background:var(--blanco);}
+  .herr-section{
+    padding:clamp(28px,5vw,56px) 0;background:var(--blanco,#fff);scroll-margin-top:80px;
+  }
+  .herr-section > .wrap{box-sizing:border-box;width:100%;padding-inline:clamp(16px,4vw,26px);}
+  .herr-card,.herr-card *{box-sizing:border-box;}
   .herr-card{
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,270px);
-    grid-template-areas:'info graph' 'cta graph';align-items:center;gap:16px 30px;
-    background:var(--herr-bg);border:1px solid var(--herr-line);border-radius:22px;
-    padding:24px 28px;box-shadow:0 18px 34px -28px #17342655;
+    display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+    grid-template-areas:'info preview' 'cta preview';align-items:center;
+    gap:clamp(14px,2.4vw,22px) clamp(20px,4vw,42px);
+    padding:clamp(20px,3.6vw,36px);
+    background:linear-gradient(135deg,#fff,var(--herr-bg));
+    border:1px solid var(--herr-line);border-radius:22px;
+    box-shadow:0 18px 38px -30px var(--herr-ink);
   }
-  .herr-info{grid-area:info;min-width:0;}
+  .herr-info{grid-area:info;min-width:0;align-self:end;}
   .herr-tag{
-    display:inline-block;color:#6c4a08;background:#fbecd0;border-radius:6px;
-    font-weight:700;font-size:.74rem;line-height:1.3;padding:4px 8px;margin-bottom:8px;
+    display:block;color:var(--herr-accent);font:800 .7rem/1.35 'Inter',sans-serif;
+    letter-spacing:.11em;text-transform:uppercase;margin-bottom:9px;
   }
-  .herr-info h3{font:800 clamp(1.36rem,2.7vw,1.9rem)/1.08 'Archivo',sans-serif;letter-spacing:-.035em;margin:0 0 6px;}
-  .herr-info p{color:var(--herr-muted);font-size:.94rem;line-height:1.45;margin:0;}
-  .herr-cta{grid-area:cta;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;}
+  .herr-info h3{
+    color:var(--herr-ink);font:800 clamp(1.45rem,3vw,2.15rem)/1.04 'Archivo',sans-serif;
+    letter-spacing:-.037em;margin:0 0 8px;text-wrap:balance;
+  }
+  .herr-info p{max-width:34ch;color:var(--herr-muted);font-size:.94rem;line-height:1.5;margin:0;}
+  .herr-cta{grid-area:cta;display:flex;align-items:center;gap:9px 14px;flex-wrap:wrap;align-self:start;}
   .herr-abrir{
     display:inline-flex;align-items:center;justify-content:center;gap:10px;
-    min-height:44px;padding:10px 16px;border:1px solid transparent;border-radius:10px;
+    min-height:46px;padding:10px 18px;border:1px solid transparent;border-radius:10px;
     background:var(--herr-amber);color:var(--herr-ink);font:750 .92rem/1.2 'Inter',sans-serif;cursor:pointer;
   }
-  .herr-abrir:hover{background:#f7c968;}
+  .herr-abrir:hover{background:var(--herr-button-hover);}
   .herr-abrir svg,.herr-volver svg{width:16px;height:16px;flex:none;}
-  .herr-abrir:focus-visible,.herr-volver:focus-visible{outline:2px solid #28603d;outline-offset:3px;}
-  .herr-mini{color:var(--herr-muted);font-size:.76rem;font-weight:600;line-height:1.25;}
-  .herr-grafica{
-    grid-area:graph;min-width:0;background:#fff;border:1px solid var(--herr-line);
-    border-radius:14px;padding:12px 14px 9px;
+  .herr-abrir:focus-visible,.herr-volver:focus-visible{outline:2px solid var(--herr-accent);outline-offset:3px;}
+  .herr-mini{color:var(--herr-muted);font-size:.76rem;font-weight:650;line-height:1.35;}
+  .herr-preview{
+    grid-area:preview;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-items:center;min-width:0;align-self:stretch;gap:10px;
+    padding:clamp(12px,2vw,20px);border:1px solid var(--herr-panel-line);border-radius:15px;
+    background:radial-gradient(ellipse at 18% 48%,var(--herr-panel-halo),transparent 68%),var(--herr-panel);
+    color:#fff;
   }
-  .herr-grafica span{display:block;color:var(--herr-muted);font-size:.73rem;line-height:1.25;}
-  .herr-grafica strong{display:block;font:800 1.35rem/1.15 'Archivo',sans-serif;margin-top:2px;}
-  .herr-grafica svg{width:100%;height:auto;display:block;margin-top:5px;}
+  .herr-preview svg{
+    display:block;width:100%;max-width:155px;height:auto;justify-self:center;
+    color:var(--herr-neon);filter:drop-shadow(0 0 4px var(--herr-glow));
+  }
+  .herr-preview-data{min-width:0;padding-left:12px;border-left:1px solid var(--herr-panel-line);}
+  .herr-preview-data span,.herr-preview-data small{display:block;font-size:.75rem;line-height:1.3;color:var(--herr-panel-muted);}
+  .herr-preview-data strong{
+    display:block;color:#fff;font:800 clamp(1.4rem,3vw,2.05rem)/1.15 'Archivo',sans-serif;
+    letter-spacing:-.03em;margin:3px 0;white-space:nowrap;
+  }
   @media(max-width:700px){
-    .herr-section{padding:24px 0;}
-    .herr-card{
-      grid-template-columns:minmax(0,1fr) minmax(94px,34%);grid-template-areas:'info graph' 'cta cta';
-      gap:12px 10px;padding:14px;border-radius:16px;
-    }
-    .herr-tag{font-size:.67rem;margin-bottom:6px;}
-    .herr-info h3{font-size:clamp(1.12rem,5.2vw,1.45rem);margin-bottom:5px;}
-    .herr-info p{font-size:.81rem;line-height:1.38;}
-    .herr-grafica{padding:8px 8px 6px;border-radius:10px;}
-    .herr-grafica span{font-size:.64rem;}
-    .herr-grafica strong{font-size:1.12rem;}
+    .herr-card{grid-template-columns:minmax(0,1fr);grid-template-areas:'info' 'preview' 'cta';gap:13px;padding:16px;border-radius:17px;}
+    .herr-tag{margin-bottom:6px;}
+    .herr-info h3{font-size:clamp(1.35rem,5.5vw,1.75rem);margin-bottom:6px;text-wrap:initial;}
+    .herr-info p{max-width:initial;font-size:.88rem;line-height:1.4;}
+    .herr-preview{grid-template-columns:72px minmax(0,1fr);gap:8px;min-height:80px;padding:8px 11px;border-radius:11px;}
+    .herr-preview-data strong{font-size:1.28rem;margin:2px 0;}
     .herr-cta{display:grid;gap:6px;text-align:center;}
     .herr-abrir{width:100%;}
   }
@@ -1923,34 +1941,35 @@
   @keyframes herrGiro{to{transform:rotate(360deg)}}
   @media(prefers-reduced-motion:reduce){.herr-spinner{animation:none;}}
 </style>
-<section class="herr-section" id="herramienta" aria-label="Herramienta incluida en el curso">
+<section class="herr-section" id="herramienta" aria-labelledby="herrCursoTitulo">
   <div class="wrap">
     <div class="herr-card">
       <div class="herr-info">
-        <span class="herr-tag">Incluido en el curso</span>
-        <h3>Simulador de Parvada</h3>
-        <p>Proyecta postura, costos y punto de equilibrio.</p>
+        <span class="herr-tag">Herramienta incluida</span>
+        <h3 id="herrCursoTitulo">Simulador de Parvada</h3>
+        <p>Estima cuántos huevos producirá tu parvada, cuánto te costará y cuándo recuperarás la inversión.</p>
       </div>
-      <div class="herr-grafica">
-        <span>Pico estimado</span>
-        <strong>95.8%</strong>
-        <svg viewBox="0 0 250 82" fill="none" aria-hidden="true" focusable="false">
-          <defs><linearGradient id="herrGradV4" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f5bc48" stop-opacity=".30"/>
-            <stop offset="1" stop-color="#f5bc48" stop-opacity=".06"/>
-          </linearGradient></defs>
-          <path d="M5 76H245 M5 49H245 M5 22H245" stroke="#dbe6d9"/>
-          <path d="M5 76 C30 75 46 31 76 19 C99 10 127 9 148 9 C183 9 219 16 245 23 L245 76 Z" fill="url(#herrGradV4)"/>
-          <path d="M5 76 C30 75 46 31 76 19 C99 10 127 9 148 9 C183 9 219 16 245 23" stroke="#28603d" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-          <circle cx="148" cy="9" r="5" fill="#f5bc48" stroke="#173426" stroke-width="2"/>
+      <div class="herr-preview">
+        <svg viewBox="0 0 140 104" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M28 68c-6-3-11-11-13-19 8 1 14 4 20 8-3-6-3-13-1-19 6 9 12 14 22 15 14 1 18-10 22-20 3-7 8-12 16-11 7 0 13 6 13 13 0 8-7 11-9 18-2 5 0 12-6 20-6 9-16 13-31 13-15 0-27-6-33-18Z"/>
+          <path d="M85 24c-1-5 0-9 3-13 3 2 4 5 5 7 2-3 5-6 8-6l1 12m4 8 9 4-9 4m-8 5c3 2 6 4 8 2"/>
+          <circle cx="99" cy="32" r="1.8" fill="currentColor" stroke="none"/>
+          <path d="M46 63c6 3 17 5 30-2-2 10-10 17-21 16m12 9-1 8m10-10 2 10m-16 0h10m2 0h10"/>
+          <path d="M119 65c6 0 11 10 11 16a11 11 0 0 1-22 0c0-6 5-16 11-16Z" stroke="#f5ce79"/>
+          <path d="M17 24v9m-4-4h8m101 23v8m-4-4h8" opacity=".56"/>
         </svg>
+        <div class="herr-preview-data">
+          <span>Pico de postura</span>
+          <strong>95.8%</strong>
+          <small>Ejemplo · Hy-Line Brown</small>
+        </div>
       </div>
       <div class="herr-cta">
-        <button class="herr-abrir" type="button" aria-haspopup="dialog">
+        <button class="herr-abrir" type="button" aria-haspopup="dialog" aria-controls="herrOverlay">
           Probar gratis
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
         </button>
-        <span class="herr-mini">2:30 min de prueba &middot; sin registro</span>
+        <span class="herr-mini">2 min 30 s de prueba · Sin registro</span>
       </div>
     </div>
   </div>

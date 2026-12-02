@@ -698,52 +698,69 @@
   .herr-section,.herr-overlay{
     --herr-ink:#30231e;--herr-muted:#71584c;--herr-bg:#faf5ef;
     --herr-line:#e9d9cd;--herr-amber:#f8d394;
+    --herr-accent:#94492c;--herr-button-hover:#f6c77c;
+    --herr-panel:#49281e;--herr-panel-halo:#8a4a30;--herr-panel-line:#805b4b;
+    --herr-panel-muted:#f3d4c3;--herr-neon:#ffe1c7;--herr-glow:#ffa77080;
     color:var(--herr-ink);
   }
-  .herr-section{padding:36px 0;background:var(--blanco);}
+  .herr-section{
+    padding:clamp(28px,5vw,56px) 0;background:var(--blanco,#fff);scroll-margin-top:80px;
+  }
+  .herr-section > .wrap{box-sizing:border-box;width:100%;padding-inline:clamp(16px,4vw,26px);}
+  .herr-card,.herr-card *{box-sizing:border-box;}
   .herr-card{
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,270px);
-    grid-template-areas:'info graph' 'cta graph';align-items:center;gap:16px 30px;
-    background:var(--herr-bg);border:1px solid var(--herr-line);border-radius:22px;
-    padding:24px 28px;box-shadow:0 18px 34px -28px #30231e55;
+    display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+    grid-template-areas:'info preview' 'cta preview';align-items:center;
+    gap:clamp(14px,2.4vw,22px) clamp(20px,4vw,42px);
+    padding:clamp(20px,3.6vw,36px);
+    background:linear-gradient(135deg,#fff,var(--herr-bg));
+    border:1px solid var(--herr-line);border-radius:22px;
+    box-shadow:0 18px 38px -30px var(--herr-ink);
   }
-  .herr-info{grid-area:info;min-width:0;}
+  .herr-info{grid-area:info;min-width:0;align-self:end;}
   .herr-tag{
-    display:inline-block;color:#6c4a08;background:#f8e8db;border-radius:6px;
-    font-weight:700;font-size:.74rem;line-height:1.3;padding:4px 8px;margin-bottom:8px;
+    display:block;color:var(--herr-accent);font:800 .7rem/1.35 'Inter',sans-serif;
+    letter-spacing:.11em;text-transform:uppercase;margin-bottom:9px;
   }
-  .herr-info h3{font:800 clamp(1.36rem,2.7vw,1.9rem)/1.08 'Archivo',sans-serif;letter-spacing:-.035em;margin:0 0 6px;}
-  .herr-info p{color:var(--herr-muted);font-size:.94rem;line-height:1.45;margin:0;}
-  .herr-cta{grid-area:cta;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;}
+  .herr-info h3{
+    color:var(--herr-ink);font:800 clamp(1.45rem,3vw,2.15rem)/1.04 'Archivo',sans-serif;
+    letter-spacing:-.037em;margin:0 0 8px;text-wrap:balance;
+  }
+  .herr-info p{max-width:34ch;color:var(--herr-muted);font-size:.94rem;line-height:1.5;margin:0;}
+  .herr-cta{grid-area:cta;display:flex;align-items:center;gap:9px 14px;flex-wrap:wrap;align-self:start;}
   .herr-abrir{
     display:inline-flex;align-items:center;justify-content:center;gap:10px;
-    min-height:44px;padding:10px 16px;border:1px solid transparent;border-radius:10px;
+    min-height:46px;padding:10px 18px;border:1px solid transparent;border-radius:10px;
     background:var(--herr-amber);color:var(--herr-ink);font:750 .92rem/1.2 'Inter',sans-serif;cursor:pointer;
   }
-  .herr-abrir:hover{background:#f6c77c;}
+  .herr-abrir:hover{background:var(--herr-button-hover);}
   .herr-abrir svg,.herr-volver svg{width:16px;height:16px;flex:none;}
-  .herr-abrir:focus-visible,.herr-volver:focus-visible{outline:2px solid #a23f20;outline-offset:3px;}
-  .herr-mini{color:var(--herr-muted);font-size:.76rem;font-weight:600;line-height:1.25;}
-  .herr-grafica{
-    grid-area:graph;min-width:0;background:#fff;border:1px solid var(--herr-line);
-    border-radius:14px;padding:12px 14px 9px;
+  .herr-abrir:focus-visible,.herr-volver:focus-visible{outline:2px solid var(--herr-accent);outline-offset:3px;}
+  .herr-mini{color:var(--herr-muted);font-size:.76rem;font-weight:650;line-height:1.35;}
+  .herr-preview{
+    grid-area:preview;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-items:center;min-width:0;align-self:stretch;gap:10px;
+    padding:clamp(12px,2vw,20px);border:1px solid var(--herr-panel-line);border-radius:15px;
+    background:radial-gradient(ellipse at 18% 48%,var(--herr-panel-halo),transparent 68%),var(--herr-panel);
+    color:#fff;
   }
-  .herr-grafica span{display:block;color:var(--herr-muted);font-size:.73rem;line-height:1.25;}
-  .herr-grafica strong{display:block;font:800 1.35rem/1.15 'Archivo',sans-serif;margin-top:2px;}
-  .herr-grafica svg{width:100%;height:auto;display:block;margin-top:5px;}
+  .herr-preview svg{
+    display:block;width:100%;max-width:155px;height:auto;justify-self:center;
+    color:var(--herr-neon);filter:drop-shadow(0 0 4px var(--herr-glow));
+  }
+  .herr-preview-data{min-width:0;padding-left:12px;border-left:1px solid var(--herr-panel-line);}
+  .herr-preview-data span,.herr-preview-data small{display:block;font-size:.75rem;line-height:1.3;color:var(--herr-panel-muted);}
+  .herr-preview-data strong{
+    display:block;color:#fff;font:800 clamp(1.4rem,3vw,2.05rem)/1.15 'Archivo',sans-serif;
+    letter-spacing:-.03em;margin:3px 0;white-space:nowrap;
+  }
   @media(max-width:700px){
-    .herr-section{padding:24px 0;}
-    .herr-section > .wrap{box-sizing:border-box;width:100%;padding-inline:16px;}
-    .herr-card{
-      grid-template-columns:minmax(0,1fr);grid-template-areas:'info' 'graph' 'cta';
-      gap:12px;padding:16px;border-radius:16px;
-    }
-    .herr-tag{font-size:.67rem;margin-bottom:6px;}
-    .herr-info h3{font-size:clamp(1.25rem,5.4vw,1.5rem);margin-bottom:5px;}
-    .herr-info p{font-size:.88rem;line-height:1.4;}
-    .herr-grafica{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;}
-    .herr-grafica span{font-size:.75rem;}
-    .herr-grafica strong{font-size:1.05rem;white-space:nowrap;margin:0;}
+    .herr-card{grid-template-columns:minmax(0,1fr);grid-template-areas:'info' 'preview' 'cta';gap:13px;padding:16px;border-radius:17px;}
+    .herr-tag{margin-bottom:6px;}
+    .herr-info h3{font-size:clamp(1.35rem,5.5vw,1.75rem);margin-bottom:6px;text-wrap:initial;}
+    .herr-info p{max-width:initial;font-size:.88rem;line-height:1.4;}
+    .herr-preview{grid-template-columns:72px minmax(0,1fr);gap:8px;min-height:80px;padding:8px 11px;border-radius:11px;}
+    .herr-preview-data strong{font-size:1.28rem;margin:2px 0;}
     .herr-cta{display:grid;gap:6px;text-align:center;}
     .herr-abrir{width:100%;}
   }
@@ -781,21 +798,36 @@
   @keyframes herrGiro{to{transform:rotate(360deg)}}
   @media(prefers-reduced-motion:reduce){.herr-spinner{animation:none;}}
 </style>
-<section class="herr-section" id="herramienta" aria-label="Herramienta incluida en el curso">
+<section class="herr-section" id="herramienta" aria-labelledby="herrCursoTitulo">
   <div class="wrap">
     <div class="herr-card">
       <div class="herr-info">
-        <span class="herr-tag">Incluido en el curso</span>
-        <h3>Formulador de Lotes</h3>
-        <p>Ajusta tu lote y calcula el rendimiento, el costo y el precio de venta.</p>
+        <span class="herr-tag">Herramienta incluida</span>
+        <h3 id="herrCursoTitulo">Formulador de Lotes</h3>
+        <p>Ajusta las cantidades de tu receta y calcula el rendimiento, el costo por kilo y el precio de venta.</p>
       </div>
-      <div class="herr-grafica"><span>Ejemplo de base de carne</span><strong>5 kg</strong></div>
+      <div class="herr-preview">
+        <svg viewBox="0 0 140 104" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M31 51h78l9 8v27c0 4-3 7-7 7H29c-4 0-7-3-7-7V59l9-8Z"/>
+          <path d="M22 60h96m-87 33v5m79-5v5"/>
+          <rect x="42" y="69" width="48" height="15" rx="3"/>
+          <path d="M50 74h11m-11 5h6m8 0h8m7-5h3m-3 5h3" stroke="#ffc585"/>
+          <circle cx="101" cy="76" r="2.5" stroke="#ffc585"/>
+          <path d="M45 40c-1-9 5-18 10-23 5-6 11-9 18-8 6 1 11 6 13 11 1 4-1 8-5 9-4 1-7-1-9-4-1-2-3-2-5-1-4 1-7 6-8 10s2 5 7 6h31c5 0 8 2 8 6 0 2-1 4-3 5H50c-3-3-4-7-5-11Z"/>
+          <path d="m84 24 7 1 5-5m7 30 6-1 3-4m-84-6 3-4m-6-2 6-2m80-15v9m-4-4h8" opacity=".72"/>
+        </svg>
+        <div class="herr-preview-data">
+          <span>Rendimiento estimado</span>
+          <strong>4.85 kg</strong>
+          <small>Ejemplo · 5 kg de base</small>
+        </div>
+      </div>
       <div class="herr-cta">
-        <button class="herr-abrir" type="button" aria-haspopup="dialog">
+        <button class="herr-abrir" type="button" aria-haspopup="dialog" aria-controls="herrOverlay">
           Probar gratis
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
         </button>
-        <span class="herr-mini">3 min de prueba &middot; sin registro</span>
+        <span class="herr-mini">3 min de prueba · Sin registro</span>
       </div>
     </div>
   </div>
