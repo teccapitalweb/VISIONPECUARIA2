@@ -2828,6 +2828,7 @@ import { getAuth, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRe
   sendEmailVerification,
   signOut, setPersistence, browserLocalPersistence, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
 
+const instalacionAula = import('/aula/instalar-aula.js?v=1').catch(() => null);
 const API = 'https://visionpecuaria-webhook-production.up.railway.app';
 const SLUG = document.body.dataset.slug;
 const CFG = { apiKey: "AIzaSyDQXkIo-BWPIeLZzHeTMN986WMDn0TrTJU", authDomain: "visionpecuaria-vip.firebaseapp.com", projectId: "visionpecuaria-vip",
@@ -2987,6 +2988,7 @@ function abrir() {
 async function cerrar(sinHistorial) {
   await detener();
   ABIERTO = false; root.hidden = true; document.documentElement.style.overflow = '';
+  sincronizarInstalacionAula();
   window.vpActividadCursos?.cerrarYaPague();
   if (!sinHistorial && location.hash.startsWith('#mi-curso')) history.replaceState(null, '', location.pathname + location.search);
 }
@@ -3020,6 +3022,7 @@ onAuthStateChanged(auth, (u) => {
   }
   USER = u;
   DATA = null;
+  sincronizarInstalacionAula();
   window.vpActividadCursos?.mostrarOfertaAlumno();
   if (ABIERTO) render();
 });
@@ -3148,6 +3151,7 @@ async function render() {
       $('#mc-reint').onclick = render; return;
     }
   }
+  sincronizarInstalacionAula();
   root.classList.remove('solo');
   $('#mc-titulo').textContent = DATA.curso.nombre;
   if (PAGO && PAGO.pagado && !PAGO.celebrado) { PAGO.celebrado = true; PAGO.reintentar = 0; confeti(); setTimeout(() => toast(PAGO.regalo === 'sexaje-avicola' ? '¡Bienvenido! También ganaste el Curso de Sexaje Avícola' : '¡Bienvenido! Tu curso ya está activo'), 400); }
@@ -3816,6 +3820,15 @@ function vistaCertificado() {
 }
 
 // ─── Cuenta ─────────────────────────────────────────────────────────────────
+function sincronizarInstalacionAula() {
+  instalacionAula.then(pwa => {
+    if (!pwa) return;
+    if (!ABIERTO || !USER || !DATA) { pwa.desactivarInstalacionAula(); return; }
+    pwa.activarInstalacionAula(SLUG);
+    pwa.conectarInstalacionAula(view.querySelector('[data-vp-instalar-aula]'), SLUG);
+  });
+}
+
 function vistaCuenta() {
   const u = USER, d = DATA, ce = d.certificado || { estado: 'pendiente' };
   const prov = (u.providerData || []).map(p => p.providerId === 'google.com' ? 'Google' : p.providerId === 'password' ? 'Correo y contraseña' : p.providerId).join(', ') || '—';
@@ -3827,6 +3840,10 @@ function vistaCuenta() {
     <dt>Curso</dt><dd>${esc(d.curso.nombre)}</dd>
     <dt>Adquirido</dt><dd>${esc(fecha(d.acceso?.fechaCompra)) || '—'}</dd>
   </dl></div>
+  <section class="mc__sec mc__card mc__fila" data-vp-instalar-aula hidden aria-label="Instalación del aula">
+    <div><b>Acceso desde tu dispositivo</b><p data-vp-instalar-estado role="status" hidden></p></div>
+    <button type="button" class="mc__btn mc__btn--p mc__btn--sm">Instalar el aula</button>
+  </section>
   <div class="mc__sec mc__card mc__fila"><div><span class="mc__chip ${ce.estado === 'emitido' ? 'mc__chip--ok' : 'mc__chip--pend'}">${I.cert} Certificado: ${estadoCertTexto()}</span>
     <p>${ce.estado === 'emitido' ? `Folio <b>${esc(ce.folio || '')}</b>, con QR verificable.` : 'Solicítalo con tus datos y te lo enviamos por correo.'}</p></div>
     <button type="button" class="mc__btn mc__btn--p mc__btn--sm" data-ir="certificado">${ce.estado === 'emitido' ? 'Ver certificado' : 'Ir a mi certificado'}</button></div>

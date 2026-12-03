@@ -8,6 +8,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import * as A from '/aula/firebase-aula.js';
 
+const instalacionAula = import('/aula/instalar-aula.js?v=1').catch(() => null);
 const API = 'https://visionpecuaria-webhook-production.up.railway.app';
 const WA = 'https://wa.me/522361049715';
 const RANCHO = '/VisionPecuaria/rancho.html';
@@ -94,6 +95,7 @@ function mostrar(id) {
 
 A.onUser(async (u) => {
   S.user = u;
+  instalacionAula.then(pwa => pwa?.desactivarInstalacionAula());
   if (!u) {
     detenerSeguimiento(true);
     S.estado = null; S.detalle = {};
@@ -280,6 +282,7 @@ async function router() {
     console.error(e);
     view.innerHTML = `<div class="card empty">${ico('libro')}<h3>No pudimos cargar esta sección</h3><p>${esc(e.message || 'Error inesperado')}. Revisa tu conexión e intenta de nuevo.</p><button class="btn btn--primary" onclick="location.reload()">Reintentar</button></div>`;
   }
+  sincronizarInstalacionAula();
   view.focus({ preventScroll: true });
   window.scrollTo({ top: 0 });
 }
@@ -717,12 +720,26 @@ function vistaCuenta(v) {
     ${(u.proveedores || []).includes('password') ? '<button class="btn btn--ghost btn--sm" id="btn-cambiar">Cambiar contraseña</button>' : ''}
     <button class="btn btn--ghost btn--sm" id="btn-salir2">${ico('salir')} Cerrar sesión</button>
   </div></div>
+  <section class="section card cuenta" data-vp-instalar-aula hidden aria-label="Instalación del aula">
+    <h3>Acceso desde tu dispositivo</h3>
+    <div><button type="button" class="btn btn--primary">Instalar el aula</button></div>
+    <p data-vp-instalar-estado role="status" hidden></p>
+  </section>
   <div class="section card cuenta"><h3>¿No ves un curso que pagaste?</h3>
     <p style="color:var(--ink-soft);font-size:.9rem;line-height:1.55">Entra con el mismo correo que usaste al pagar. Si ya no tienes acceso a ese correo o pagaste con otro, escríbenos con tu comprobante y lo vinculamos a esta cuenta.</p>
     <div><a class="btn btn--primary btn--sm" href="${WA}?text=${encodeURIComponent('Hola, necesito vincular mi compra de un curso de Visión Pecuaria a mi cuenta del aula')}" target="_blank" rel="noopener">Escribir por WhatsApp</a></div></div>`;
   const c = $('#btn-cambiar');
   if (c) c.onclick = async () => { try { await A.resetPassword(u.email); } catch (_) {} toast('Te enviamos un enlace para cambiar tu contraseña'); };
   $('#btn-salir2').onclick = () => $('#btn-salir').click();
+}
+
+function sincronizarInstalacionAula() {
+  instalacionAula.then(pwa => {
+    if (!pwa) return;
+    const slug = S.user?.verificado && S.estado?.cursos?.some(c => c.slug === S.cursoActual) ? S.cursoActual : null;
+    pwa.activarInstalacionAula(slug);
+    pwa.conectarInstalacionAula($('[data-vp-instalar-aula]'), slug);
+  });
 }
 
 // ─── Herramientas (software incluido con los cursos) ────────────────────────

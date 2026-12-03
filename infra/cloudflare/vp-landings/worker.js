@@ -1,6 +1,6 @@
 const ORIGEN = "https://raw.githubusercontent.com/teccapitalweb/VISIONPECUARIA2/main/";
-const VERSION_AULA = "85a716d";
-const VERSION_EMBUTIDOS = "precio-inicial-20261127";
+const VERSION_AULA = "instalar-aula-1";
+const VERSION_EMBUTIDOS = "precio-inicial-20261127-instalar-aula-1";
 const EMBUTIDOS = "embutidos-artesanales.html";
 const CACHE_PRECIO = 30;
 const CAMPOS_PRECIO = new URLSearchParams(
@@ -21,7 +21,13 @@ const RUTAS = {
   "/aula/index.html": "aula/index.html",
   "/aula/aula.js": "aula/aula.js",
   "/aula/firebase-aula.js": "aula/firebase-aula.js",
-  "/aula/aula.css": "aula/aula.css"
+  "/aula/aula.css": "aula/aula.css",
+  "/aula/instalar-aula.js": "aula/instalar-aula.js",
+  "/aula/sw.js": "aula/sw.js",
+  "/aula/gallinas-de-postura.webmanifest": "aula/gallinas-de-postura.webmanifest",
+  "/aula/embutidos-artesanales.webmanifest": "aula/embutidos-artesanales.webmanifest",
+  "/aula/pwa/icono-192.png": "assets/brand/favicon-192.png",
+  "/aula/pwa/icono-512.png": "assets/brand/favicon-512.png"
 };
 const SEGURIDAD = {
   "strict-transport-security": "max-age=31536000; includeSubDomains",
@@ -31,6 +37,8 @@ const SEGURIDAD = {
 const TIPOS = {
   js: "application/javascript; charset=utf-8",
   css: "text/css; charset=utf-8",
+  webmanifest: "application/manifest+json",
+  png: "image/png",
   html: "text/html; charset=utf-8"
 };
 
@@ -106,13 +114,14 @@ export default {
         archivo === EMBUTIDOS && req.method === "GET" ? leerPrecioEmbutidos() : null
       ]);
       if (!r.ok) throw new Error("github " + r.status);
-      const cuerpo = await r.text();
-      if (cuerpo.length < 500) throw new Error("respuesta vacia");
-      const tipo = TIPOS[archivo.split(".").pop()];
+      const extension = archivo.split(".").pop();
+      const cuerpo = extension === "png" ? await r.arrayBuffer() : await r.text();
+      if ((extension === "png" ? cuerpo.byteLength : cuerpo.length) < 500) throw new Error("respuesta vacia");
+      const tipo = TIPOS[extension];
       const respuesta = new Response(req.method === "HEAD" ? null : cuerpo, {
         headers: {
           "content-type": tipo,
-          "cache-control": archivo === EMBUTIDOS ? "public, max-age=" + CACHE_PRECIO : "public, max-age=120",
+          "cache-control": archivo === "aula/sw.js" ? "no-cache" : "public, max-age=" + (archivo === EMBUTIDOS ? CACHE_PRECIO : 120),
           "x-vp-landing": "github-main",
           ...SEGURIDAD
         }
