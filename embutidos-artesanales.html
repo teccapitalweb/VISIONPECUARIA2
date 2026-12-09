@@ -3964,6 +3964,14 @@ function clasificarDispositivoCurso(navegador) {
   return 'desconocido';
 }
 
+function videoReproducidoCompleto(video) {
+  const { duration, played } = video;
+  if (!Number.isFinite(duration) || duration <= 0 || video.seeking) return false;
+  let segundos = 0;
+  for (let i = 0; i < played.length; i++) segundos += played.end(i) - played.start(i);
+  return segundos >= duration * .98;
+}
+
 function crearActividadCursos() {
   const origen = new URL(location.href).searchParams.get('vp_desde');
   const permitido = { 'gallinas-de-postura': 'embutidos-artesanales', 'embutidos-artesanales': 'gallinas-de-postura' };
@@ -4010,14 +4018,17 @@ function crearActividadCursos() {
         if (desde !== null) acumulado += ahora - desde;
         desde = activo && document.visibilityState !== 'hidden' ? ahora : null;
       },
-      actualizar() {
+      actualizar(completo = false) {
         const ms = acumulado + (desde === null ? 0 : performance.now() - desde);
         const duracionSeg = Math.min(3600, Math.floor(ms / 1000));
-        if (duracionSeg <= enviado) return;
-        enviado = duracionSeg;
+        if (!duracionSeg || (!completo && duracionSeg <= enviado)) return;
+        enviado = Math.max(enviado, duracionSeg);
         registrado.then(ok => {
-          if (ok) return evento(ctx, tiempo, eventoId, { duracionSeg, ...(datos.sessionId ? { sessionId: datos.sessionId } : {}) });
+          if (ok) return evento(ctx, tiempo, eventoId, {
+            duracionSeg, ...(completo ? { completo: true } : {}), ...(datos.sessionId ? { sessionId: datos.sessionId } : {})
+          });
         });
+        return true;
       },
       cerrar() {
         if (cerrado) return;
@@ -4034,15 +4045,21 @@ function crearActividadCursos() {
   function observarVideo(video, botonSonido) {
     if (!video) return () => {};
     let visible = false, reproduciendo = false, reloj = null, modoInicio = 'automatico';
-    let intencionManualEn = null;
+    let intencionManualEn = null, finalizado = false;
+    const visibleEnLanding = () => visible && !ABIERTO && !pagoAbierto && document.visibilityState !== 'hidden';
+    const registrarFinalizacion = () => {
+      if (!finalizado && reloj && visibleEnLanding() && videoReproducidoCompleto(video)) {
+        finalizado = reloj.actualizar(true) === true;
+      }
+    };
     const marcarManual = evento => {
       if (evento.isTrusted && video.paused) intencionManualEn = performance.now();
     };
     const sincronizar = () => {
-      const activo = visible && reproduciendo && !ABIERTO && !pagoAbierto && document.visibilityState !== 'hidden';
+      const activo = visibleEnLanding() && reproduciendo;
       if (activo && !reloj) {
         reloj = medir(contexto(), 'video_reproducido', 'video_tiempo', crypto.randomUUID(), {
-          modo: modoInicio
+          modo: modoInicio, mideCompleto: !finalizado
         });
       }
       reloj?.cambiar(activo);
@@ -4071,8 +4088,9 @@ function crearActividadCursos() {
     });
     video.addEventListener('playing', () => { reproduciendo = true; sincronizar(); });
     video.addEventListener('waiting', () => { reproduciendo = false; sincronizar(); });
+    video.addEventListener('timeupdate', registrarFinalizacion);
     video.addEventListener('pause', cerrar);
-    video.addEventListener('ended', cerrar);
+    video.addEventListener('ended', () => { registrarFinalizacion(); cerrar(); });
     video.addEventListener('emptied', cerrar);
     if (!video.paused && video.readyState >= 3) reproduciendo = true;
     return sincronizar;
