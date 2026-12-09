@@ -3971,7 +3971,7 @@ function videoReproducidoCompleto(video) {
   for (let i = 0; i < played.length; i++) segundos += played.end(i) - played.start(i);
   return segundos >= duration * .98;
 }
-+
+
 function crearActividadCursos() {
   const origen = new URL(location.href).searchParams.get('vp_desde');
   const permitido = { 'gallinas-de-postura': 'embutidos-artesanales', 'embutidos-artesanales': 'gallinas-de-postura' };
