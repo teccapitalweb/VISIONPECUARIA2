@@ -749,8 +749,8 @@ const HERRAMIENTAS = {
     nombre: 'Simulador de Parvada',
     desc: 'Proyecta la postura semana a semana, costos, punto de equilibrio y el calendario de vacunación de tu parvada con tus propios números.',
     fuentes: [
-      '/herramienta-gallinas.html?v=simulador-20261215',
-      'https://raw.githubusercontent.com/teccapitalweb/VISIONPECUARIA2/ad351071f5dad01394ac942748041982e4db6cfd/herramienta-gallinas.html'
+      'https://raw.githubusercontent.com/teccapitalweb/VISIONPECUARIA2/a957e64ddc3044cf908d5cdb3b4cb4e85660759a/herramienta-gallinas.html',
+      '/herramienta-gallinas.html?v=simulador-20261215'
     ],
     marca: 'id="inAves"'
   }],
@@ -759,8 +759,8 @@ const HERRAMIENTAS = {
     nombre: 'Formulador de Lotes',
     desc: 'Ajusta tus ingredientes y calcula rendimiento, merma y precios de venta por kilo.',
     fuentes: [
-      '/herramienta-embutidos.html?v=simulador-20261215',
-      'https://raw.githubusercontent.com/teccapitalweb/VISIONPECUARIA2/ad351071f5dad01394ac942748041982e4db6cfd/herramienta-embutidos.html'
+      'https://raw.githubusercontent.com/teccapitalweb/VISIONPECUARIA2/a957e64ddc3044cf908d5cdb3b4cb4e85660759a/herramienta-embutidos.html',
+      '/herramienta-embutidos.html?v=simulador-20261215'
     ],
     marca: 'id="loteKg"'
   }]
