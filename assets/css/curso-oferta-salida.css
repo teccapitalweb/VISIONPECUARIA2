@@ -1,0 +1,244 @@
+.vp-exit-offer {
+  --vp-exit-red: #992a18;
+  --vp-exit-ink: #2e1c13;
+  --vp-exit-muted: #684f40;
+  --vp-exit-paper: #fffaf0;
+  --vp-exit-gold: #ffcf4e;
+  --vp-exit-button: var(--vp-exit-gold);
+  --vp-exit-hover: #ffbf29;
+  --vp-exit-button-ink: #361d0c;
+  --vp-exit-arrow: currentColor;
+  --vp-exit-inline-gap: max(12px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --vp-exit-block-gap: max(12px, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px));
+  position: fixed;
+  inset: 0;
+  width: min(660px, calc(100% - 2 * var(--vp-exit-inline-gap)));
+  max-width: none;
+  max-height: calc(100vh - 2 * var(--vp-exit-block-gap));
+  max-height: calc(100dvh - 2 * var(--vp-exit-block-gap));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #dcae68;
+  border-radius: 22px;
+  background: var(--vp-exit-paper);
+  box-shadow: 0 22px 70px rgb(25 14 7 / .32);
+  color: var(--vp-exit-ink);
+  font: 1rem/1.4 system-ui, sans-serif;
+  text-align: start;
+}
+
+.vp-exit-offer, .vp-exit-offer * { box-sizing: border-box; }
+.vp-exit-offer::backdrop { background: rgb(29 16 10 / .67); }
+body:has(.vp-exit-offer[open]) { overflow: hidden; }
+
+.vp-exit-offer[data-course="embutidos-artesanales"] {
+  --vp-exit-red: #982d1d;
+  --vp-exit-paper: #fff8ee;
+  --vp-exit-button: #942c1b;
+  --vp-exit-hover: #762012;
+  --vp-exit-button-ink: #fffaf0;
+  --vp-exit-arrow: var(--vp-exit-gold);
+}
+
+.vp-exit-offer__layout {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  min-height: 360px;
+}
+
+.vp-exit-offer__cover {
+  display: flex;
+  align-items: end;
+  min-width: 0;
+  padding: clamp(17px, 4vw, 28px);
+  border-inline-end: 3px solid var(--vp-exit-gold);
+  background-color: #502b17;
+  background-position: center, 43% center;
+  background-size: cover;
+  color: #fffaf0;
+}
+
+.vp-exit-offer[data-course="gallinas-de-postura"][open] .vp-exit-offer__cover {
+  background-image: linear-gradient(to top, #251609 1%, rgb(37 22 9 / .7) 28%, transparent 70%), url('/assets/curso-gallinas-postura/og-image.jpg');
+}
+
+.vp-exit-offer[data-course="embutidos-artesanales"][open] .vp-exit-offer__cover {
+  background-position: center, 52% center;
+  background-image: linear-gradient(to top, #32150e 1%, rgb(50 21 14 / .78) 28%, transparent 75%), url('/assets/curso-chorizo/hero-chef-640.webp');
+}
+
+.vp-exit-offer__course span {
+  color: #ffde83;
+  font-size: .75rem;
+  font-weight: 750;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.vp-exit-offer__course p {
+  margin: .32rem 0 0;
+  color: inherit;
+  font-size: clamp(1.35rem, 3.25vw, 2.35rem);
+  font-weight: 780;
+  line-height: 1.04;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+
+.vp-exit-offer__content {
+  min-width: 0;
+  padding: clamp(20px, 4.5vw, 33px);
+  background: radial-gradient(ellipse at 100% 0, #ffebbd 0, var(--vp-exit-paper) 60%);
+}
+
+.vp-exit-offer__close { margin: 0; }
+
+.vp-exit-offer__close button {
+  position: absolute;
+  inset-block-start: 9px;
+  inset-inline-end: 9px;
+  display: grid;
+  width: 44px;
+  min-height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #e5cda9;
+  border-radius: 50%;
+  background: var(--vp-exit-paper);
+  color: var(--vp-exit-ink);
+  cursor: pointer;
+  font: 1.65rem/1 system-ui, sans-serif;
+}
+
+.vp-exit-offer__saving {
+  display: inline-block;
+  margin: 0 36px .55rem 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--vp-exit-gold);
+  color: #4b2913;
+  font-size: .84rem;
+  font-weight: 770;
+}
+
+.vp-exit-offer h2 {
+  margin: 0 0 .7rem;
+  color: var(--vp-exit-ink);
+  font: 820 clamp(1.9rem, 5vw, 2.65rem)/1.02 system-ui, sans-serif;
+  letter-spacing: -.06em;
+}
+
+.vp-exit-offer h2:focus { outline: none; }
+.vp-exit-offer__prices { font-variant-numeric: tabular-nums; }
+
+.vp-exit-offer__listed {
+  margin: 0 0 .15rem;
+  color: var(--vp-exit-muted);
+  font-size: 1rem;
+}
+
+.vp-exit-offer__listed del { font-weight: 670; }
+
+.vp-exit-offer__reduced {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .2rem .4rem;
+  margin: 0;
+  color: var(--vp-exit-red);
+  font-size: .875rem;
+  font-weight: 800;
+  line-height: 1.03;
+}
+
+.vp-exit-offer__reduced strong {
+  max-width: 100%;
+  font-size: clamp(2.7rem, 10vw, 4.1rem);
+  font-weight: 880;
+  letter-spacing: -.075em;
+  overflow-wrap: anywhere;
+}
+
+.vp-exit-offer__deadline {
+  margin: .8rem 0 1rem;
+  color: var(--vp-exit-muted);
+  font-size: .86rem;
+  line-height: 1.38;
+}
+
+.vp-exit-offer__accept {
+  display: flex;
+  width: 100%;
+  min-height: 49px;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .55rem .8rem;
+  border: 0;
+  border-radius: 11px;
+  background: var(--vp-exit-button);
+  color: var(--vp-exit-button-ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.vp-exit-offer__accept span { color: var(--vp-exit-arrow); font-size: 1.22em; }
+.vp-exit-offer__accept:hover:not(:disabled) { background: var(--vp-exit-hover); }
+.vp-exit-offer__accept:disabled { opacity: .6; cursor: default; }
+.vp-exit-offer__dismiss { margin: .2rem 0 -.32rem; text-align: center; }
+
+.vp-exit-offer__dismiss button {
+  min-height: 44px;
+  padding: 0 .85rem;
+  border: 0;
+  background: transparent;
+  color: var(--vp-exit-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 670;
+}
+
+.vp-exit-offer__dismiss button:hover { text-decoration: underline; }
+.vp-exit-offer button:focus-visible { outline: 3px solid #4d260f; outline-offset: 3px; }
+
+@media (max-width: 520px) {
+  .vp-exit-offer { width: min(410px, calc(100% - 2 * var(--vp-exit-inline-gap))); }
+  .vp-exit-offer__layout { grid-template-columns: 1fr; min-height: 0; }
+  .vp-exit-offer__cover {
+    min-height: clamp(112px, 29vw, 144px);
+    padding-inline-end: 62px;
+    border-inline-end: 0;
+    border-block-end: 3px solid var(--vp-exit-gold);
+    background-position: center, center 41%;
+  }
+  .vp-exit-offer[data-course="embutidos-artesanales"][open] .vp-exit-offer__cover { background-position: center, center 57%; }
+  .vp-exit-offer__course p { text-wrap: initial; }
+  .vp-exit-offer__saving { margin-inline-end: 0; }
+  .vp-exit-offer__close button:focus-visible { outline-color: white; }
+}
+
+@media (max-height: 450px) {
+  .vp-exit-offer__layout { min-height: 0; }
+  .vp-exit-offer__content { padding-block: 15px 11px; }
+  .vp-exit-offer__cover { min-height: 84px; }
+  .vp-exit-offer h2 { margin-block-end: .45rem; font-size: 1.85rem; }
+  .vp-exit-offer__reduced strong { font-size: 2.7rem; }
+  .vp-exit-offer__deadline { margin-block: .55rem .65rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vp-exit-offer[open] { animation: vp-exit-enter 210ms ease-out both; }
+  .vp-exit-offer__accept { transition: background-color 160ms ease, transform 160ms ease; }
+  .vp-exit-offer__accept:active:not(:disabled) { transform: translateY(1px); }
+
+  @keyframes vp-exit-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

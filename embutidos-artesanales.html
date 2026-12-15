@@ -21,6 +21,7 @@
 <link rel="icon" type="image/x-icon" href="/assets/brand/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/apple-touch-icon.png">
 
+<link rel="stylesheet" href="/assets/css/curso-oferta-salida.css">
 <script src="https://js.stripe.com/v3/"></script>
 
 <!-- pixel-cursos:inicio -->
@@ -1423,7 +1424,7 @@ const FUENTES_SIMULADOR_CURSO = [
 <div class="modal" id="modal-checkout" role="dialog" aria-modal="true">
   <div class="modal__card">
     <div class="modal__head">
-      <span class="modal__title">Completa tu pago</span>
+      <span class="modal__title">Completa tu pago<span data-vp-pago-promocion hidden></span></span>
       <button class="modal__close" data-close-modal="modal-checkout" aria-label="Cerrar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -1492,23 +1493,30 @@ if (instructorImg) {
 }
 
 // MODALES + CHECKOUT DIRECTO (Stripe recoge nombre, correo y teléfono)
-const openModal = (id) => {
+const openModal = (id, promocion = null) => {
   const m = document.getElementById(id);
   if (!m) return;
   m.classList.add('is-open');
   document.body.style.overflow = 'hidden';
   if (id === 'modal-checkout') {
+    promocionPago = promocion;
+    window.vpOfertaSalida?.opened(promocion);
     window.vpActividadCursos?.abrirPago();
     window.vpRegalo?.sincronizar?.();
   }
 };
-const closeModal = (id) => {
-  const m = document.getElementById(id); if (m) { m.classList.remove('is-open'); document.body.style.overflow=''; }
+const closeModal = (id, cierreUsuario = false) => {
+  const m = document.getElementById(id);
+  const mostrarOferta = cierreUsuario && id === 'modal-checkout' && m?.classList.contains('is-open');
+  if (m) { m.classList.remove('is-open'); document.body.style.overflow=''; }
   if (id === 'modal-checkout') {
+    revisionPago += 1;
+    vpAbriendo = false;
     window.vpActividadCursos?.cerrarStripe();
     window.vpRegalo?.sincronizar?.();
   }
   if (id === 'modal-checkout' && window.__vpCheckout) { try { window.__vpCheckout.destroy(); } catch(e){} window.__vpCheckout = null; }
+  if (mostrarOferta) window.vpOfertaSalida?.dismissed();
 };
 
 const VP_BACKEND = 'https://visionpecuaria-webhook-production.up.railway.app';
@@ -1516,8 +1524,10 @@ const VP_SLUG = document.body.dataset.slug || 'embutidos-artesanales';
 const VP_PK = document.querySelector('meta[name="stripe-pk"]')?.content;
 const VP_WA = 'https://wa.me/522361049715?text=' + encodeURIComponent('Hola, quiero inscribirme al curso de Embutidos Artesanales pero tuve un problema con el pago');
 let vpAbriendo = false;
+let promocionPago = null;
+let revisionPago = 0;
 
-function vpErrorPago(msg){
+function vpErrorPago(msg, reintentar = true){
   const cont = document.getElementById('checkout-container');
   if (!cont) return;
   cont.innerHTML =
@@ -1526,7 +1536,7 @@ function vpErrorPago(msg){
       '<h3 style="font-size:1.15rem;margin-bottom:10px;">No pudimos abrir el pago</h3>' +
       '<p style="font-size:.92rem;line-height:1.5;margin-bottom:20px;">' + msg + '</p>' +
       '<div style="display:flex;gap:10px;flex-direction:column;">' +
-        '<button onclick="window.__vpRetry()" style="width:100%;padding:14px;background:#7a3016;color:#fff;border:none;border-radius:12px;font-weight:700;font-size:.95rem;cursor:pointer;">Reintentar</button>' +
+        (reintentar ? '<button onclick="window.__vpRetry()" style="width:100%;padding:14px;background:#7a3016;color:#fff;border:none;border-radius:12px;font-weight:700;font-size:.95rem;cursor:pointer;">Reintentar</button>' : '') +
         '<a href="' + VP_WA + '" target="_blank" rel="noopener" style="width:100%;padding:14px;background:#25D366;color:#fff;border-radius:12px;font-weight:700;font-size:.95rem;text-decoration:none;text-align:center;display:block;">💬 Contactar por WhatsApp</a>' +
       '</div>' +
     '</div>';
@@ -1536,14 +1546,19 @@ window.__vpRetry = function(){ iniciarPagoDirecto(); };
 async function iniciarPagoDirecto(){
   if (vpAbriendo) return;
   vpAbriendo = true;
+  const promocion = promocionPago;
+  const revision = revisionPago;
   const cont = document.getElementById('checkout-container');
   if (cont) cont.innerHTML = '<div style="min-height:220px;display:flex;align-items:center;justify-content:center;font-size:.9rem;color:#7d6a5a;">Preparando tu inscripción…</div>';
   try {
     const actividad = await window.vpActividadCursos?.prepararPago();
+    if (revision !== revisionPago) return;
     if (actividad?.yaComprado) {
       cont.innerHTML = '<div style="padding:24px"><h3>Ya tienes acceso a este curso</h3><p>Entra al aula con la misma cuenta.</p><a class="ya-compre" href="#mi-curso">Ya compré · Entrar a mi curso</a></div>';
       return;
     }
+    const regalo = await window.vpRegalo?.datosCheckout?.(VP_SLUG);
+    if (revision !== revisionPago) return;
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 25000);
     const resp = await fetch(VP_BACKEND + '/crear-checkout-curso', {
@@ -1551,14 +1566,25 @@ async function iniciarPagoDirecto(){
       headers: actividad?.headers || { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         ...(actividad?.body || { slug: VP_SLUG }),
-        ...await window.vpRegalo?.datosCheckout?.(VP_SLUG),
+        ...regalo,
+        ...(promocion ? { promocionSalida: promocion.reference } : {}),
         meta: window.vpPx?.datosCheckout()
       }),
       signal: controller.signal
     });
     clearTimeout(timeoutId);
     const data = await resp.json().catch(() => ({}));
+    if (revision !== revisionPago) return;
+    if (promocion && resp.status === 409) {
+      window.vpOfertaSalida?.unavailable();
+      vpErrorPago('La oferta ya no está disponible. Puedes cerrar el formulario y volver al curso.', false);
+      return;
+    }
     if (!resp.ok || !data.clientSecret) throw new Error(data.error || 'Error ' + resp.status);
+    if (promocion && !window.vpOfertaSalida?.matchesPayment(data, promocion)) {
+      vpErrorPago('No pudimos confirmar el precio de la oferta. Puedes volver a intentar.');
+      return;
+    }
     if (!window.Stripe) {
       await new Promise((resolve, reject) => {
         const sc = document.createElement('script');
@@ -1567,28 +1593,31 @@ async function iniciarPagoDirecto(){
         document.head.appendChild(sc);
       });
     }
+    if (revision !== revisionPago) return;
     const stripeClient = window.Stripe(data.publishableKey || VP_PK);
     if (window.__vpCheckout) { try { window.__vpCheckout.destroy(); } catch(e){} }
-    window.__vpCheckout = await stripeClient.initEmbeddedCheckout({ clientSecret: data.clientSecret });
-    if (!document.getElementById('modal-checkout')?.classList.contains('is-open')) {
-      window.__vpCheckout.destroy();
-      window.__vpCheckout = null;
+    const instancia = await stripeClient.initEmbeddedCheckout({ clientSecret: data.clientSecret });
+    if (revision !== revisionPago) {
+      instancia.destroy();
       return;
     }
+    window.__vpCheckout = instancia;
     try {
       if (data.sessionId && data.claveEntrada) sessionStorage.setItem('vp_clave_entrada_' + data.sessionId, data.claveEntrada);
     } catch (_) {}
     if (cont) { cont.innerHTML = ''; cont.style.minHeight = '500px'; }
     window.__vpCheckout.mount('#checkout-container');
+    window.vpOfertaSalida?.mounted(data, promocion, actividad);
     window.vpPx?.checkoutMontado(data);
     window.vpActividadCursos?.abrirStripe(data.sessionId, actividad?.contexto);
   } catch (err) {
+    if (revision !== revisionPago) return;
     console.error('[VP checkout]', err);
     vpErrorPago(err.name === 'AbortError'
       ? 'El servidor de pagos tardó demasiado en responder. Reintenta en unos segundos.'
       : 'El sistema de pago no está respondiendo en este momento. Puedes reintentar o escribirnos por WhatsApp.');
   } finally {
-    vpAbriendo = false;
+    if (revision === revisionPago) vpAbriendo = false;
   }
 }
 
@@ -1597,16 +1626,18 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-action="inscribir"]')) {
     e.preventDefault();
     e.stopImmediatePropagation();
-    openModal('modal-checkout');
-    iniciarPagoDirecto();
+    if (!document.getElementById('modal-checkout').classList.contains('is-open')) {
+      openModal('modal-checkout', window.vpOfertaSalida?.currentOffer());
+      iniciarPagoDirecto();
+    }
     return;
   }
   const closeBtn = e.target.closest('[data-close-modal]');
-  if (closeBtn) closeModal(closeBtn.dataset.closeModal);
-  if (e.target.classList.contains('modal')) closeModal(e.target.id);
+  if (closeBtn) closeModal(closeBtn.dataset.closeModal, true);
+  if (e.target.classList.contains('modal')) closeModal(e.target.id, true);
 }, true);
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') document.querySelectorAll('.modal.is-open').forEach(m => closeModal(m.id));
+  if (e.key === 'Escape') document.querySelectorAll('.modal.is-open').forEach(m => closeModal(m.id, true));
 });
 
 // Toast helper (lo usan otras partes de la página)
@@ -1617,6 +1648,19 @@ const showToast = (msg, type = '') => {
   t.className = 'toast is-visible' + (type ? ' toast--' + type : '');
   setTimeout(() => t.classList.remove('is-visible'), 3500);
 };
+</script>
+
+<script type="module">
+  import { createCheckoutExitFlow } from '/assets/js/checkout-oferta-salida.js';
+
+  window.vpOfertaSalida = createCheckoutExitFlow({
+    backend: VP_BACKEND,
+    slug: VP_SLUG,
+    openPayment(promotion) {
+      openModal('modal-checkout', promotion);
+      iniciarPagoDirecto();
+    }
+  });
 </script>
 
 <script type="module">
@@ -2055,7 +2099,8 @@ html.vp-gano .hdr{top:var(--vp-gano-h,56px)}
   }
 
   function enLanding() {
-    if (new URLSearchParams(location.search).get('pago') === 'ok' || location.hash.startsWith('#mi-curso')) return false;
+    if (new URLSearchParams(location.search).get('pago') === 'ok' || location.hash.startsWith('#mi-curso') ||
+        document.querySelector('dialog.vp-exit-offer[open]')) return false;
     const aula = document.getElementById('mi-curso');
     const pago = document.getElementById('modal-checkout');
     return !(aula && !aula.hidden) && !(pago && (pago.hasAttribute('data-open') ||
