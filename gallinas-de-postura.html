@@ -29,7 +29,254 @@
 <meta name="stripe-pk" content="pk_live_51ThG5SDCxZfVu338m6ncLX0wUzQ4VvaJshknjfwnBTsuTFu65UiNiyx5NC1diPWQXwKqsubMOkXLMb9OGS4vEkZh00eHnjbWV4">
 
 <!-- Stripe.js para el embedded checkout -->
-<link rel="stylesheet" href="/assets/css/curso-oferta-salida.css">
+<!-- vp-oferta-salida-estilos:inicio -->
+<style>
+.vp-exit-offer {
+  --vp-exit-red: #992a18;
+  --vp-exit-ink: #2e1c13;
+  --vp-exit-muted: #684f40;
+  --vp-exit-paper: #fffaf0;
+  --vp-exit-gold: #ffcf4e;
+  --vp-exit-button: var(--vp-exit-gold);
+  --vp-exit-hover: #ffbf29;
+  --vp-exit-button-ink: #361d0c;
+  --vp-exit-arrow: currentColor;
+  --vp-exit-inline-gap: max(12px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --vp-exit-block-gap: max(12px, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px));
+  position: fixed;
+  inset: 0;
+  width: min(660px, calc(100% - 2 * var(--vp-exit-inline-gap)));
+  max-width: none;
+  max-height: calc(100vh - 2 * var(--vp-exit-block-gap));
+  max-height: calc(100dvh - 2 * var(--vp-exit-block-gap));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #dcae68;
+  border-radius: 22px;
+  background: var(--vp-exit-paper);
+  box-shadow: 0 22px 70px rgb(25 14 7 / .32);
+  color: var(--vp-exit-ink);
+  font: 1rem/1.4 system-ui, sans-serif;
+  text-align: start;
+}
+
+.vp-exit-offer, .vp-exit-offer * { box-sizing: border-box; }
+.vp-exit-offer::backdrop { background: rgb(29 16 10 / .67); }
+body:has(.vp-exit-offer[open]) { overflow: hidden; }
+
+.vp-exit-offer[data-course="embutidos-artesanales"] {
+  --vp-exit-red: #982d1d;
+  --vp-exit-paper: #fff8ee;
+  --vp-exit-button: #942c1b;
+  --vp-exit-hover: #762012;
+  --vp-exit-button-ink: #fffaf0;
+  --vp-exit-arrow: var(--vp-exit-gold);
+}
+
+.vp-exit-offer__layout {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  min-height: 360px;
+}
+
+.vp-exit-offer__cover {
+  display: flex;
+  align-items: end;
+  min-width: 0;
+  padding: clamp(17px, 4vw, 28px);
+  border-inline-end: 3px solid var(--vp-exit-gold);
+  background-color: #502b17;
+  background-position: center, 43% center;
+  background-size: cover;
+  color: #fffaf0;
+}
+
+.vp-exit-offer[data-course="gallinas-de-postura"][open] .vp-exit-offer__cover {
+  background-image: linear-gradient(to top, #251609 1%, rgb(37 22 9 / .7) 28%, transparent 70%), url('/assets/curso-gallinas-postura/og-image.jpg');
+}
+
+.vp-exit-offer[data-course="embutidos-artesanales"][open] .vp-exit-offer__cover {
+  background-position: center, 52% center;
+  background-image: linear-gradient(to top, #32150e 1%, rgb(50 21 14 / .78) 28%, transparent 75%), url('/assets/curso-chorizo/hero-chef-640.webp');
+}
+
+.vp-exit-offer__course span {
+  color: #ffde83;
+  font-size: .75rem;
+  font-weight: 750;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.vp-exit-offer__course p {
+  margin: .32rem 0 0;
+  color: inherit;
+  font-size: clamp(1.35rem, 3.25vw, 2.35rem);
+  font-weight: 780;
+  line-height: 1.04;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+
+.vp-exit-offer__content {
+  min-width: 0;
+  padding: clamp(20px, 4.5vw, 33px);
+  background: radial-gradient(ellipse at 100% 0, #ffebbd 0, var(--vp-exit-paper) 60%);
+}
+
+.vp-exit-offer__close { margin: 0; }
+
+.vp-exit-offer__close button {
+  position: absolute;
+  inset-block-start: 9px;
+  inset-inline-end: 9px;
+  display: grid;
+  width: 44px;
+  min-height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #e5cda9;
+  border-radius: 50%;
+  background: var(--vp-exit-paper);
+  color: var(--vp-exit-ink);
+  cursor: pointer;
+  font: 1.65rem/1 system-ui, sans-serif;
+}
+
+.vp-exit-offer__saving {
+  display: inline-block;
+  margin: 0 36px .55rem 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--vp-exit-gold);
+  color: #4b2913;
+  font-size: .84rem;
+  font-weight: 770;
+}
+
+.vp-exit-offer h2 {
+  margin: 0 0 .7rem;
+  color: var(--vp-exit-ink);
+  font: 820 clamp(1.9rem, 5vw, 2.65rem)/1.02 system-ui, sans-serif;
+  letter-spacing: -.06em;
+}
+
+.vp-exit-offer h2:focus { outline: none; }
+.vp-exit-offer__prices { font-variant-numeric: tabular-nums; }
+
+.vp-exit-offer__listed {
+  margin: 0 0 .15rem;
+  color: var(--vp-exit-muted);
+  font-size: 1rem;
+}
+
+.vp-exit-offer__listed del { font-weight: 670; }
+
+.vp-exit-offer__reduced {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .2rem .4rem;
+  margin: 0;
+  color: var(--vp-exit-red);
+  font-size: .875rem;
+  font-weight: 800;
+  line-height: 1.03;
+}
+
+.vp-exit-offer__reduced strong {
+  max-width: 100%;
+  font-size: clamp(2.7rem, 10vw, 4.1rem);
+  font-weight: 880;
+  letter-spacing: -.075em;
+  overflow-wrap: anywhere;
+}
+
+.vp-exit-offer__deadline {
+  margin: .8rem 0 1rem;
+  color: var(--vp-exit-muted);
+  font-size: .86rem;
+  line-height: 1.38;
+}
+
+.vp-exit-offer__accept {
+  display: flex;
+  width: 100%;
+  min-height: 49px;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .55rem .8rem;
+  border: 0;
+  border-radius: 11px;
+  background: var(--vp-exit-button);
+  color: var(--vp-exit-button-ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.vp-exit-offer__accept span { color: var(--vp-exit-arrow); font-size: 1.22em; }
+.vp-exit-offer__accept:hover:not(:disabled) { background: var(--vp-exit-hover); }
+.vp-exit-offer__accept:disabled { opacity: .6; cursor: default; }
+.vp-exit-offer__dismiss { margin: .2rem 0 -.32rem; text-align: center; }
+
+.vp-exit-offer__dismiss button {
+  min-height: 44px;
+  padding: 0 .85rem;
+  border: 0;
+  background: transparent;
+  color: var(--vp-exit-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 670;
+}
+
+.vp-exit-offer__dismiss button:hover { text-decoration: underline; }
+.vp-exit-offer button:focus-visible { outline: 3px solid #4d260f; outline-offset: 3px; }
+
+@media (max-width: 520px) {
+  .vp-exit-offer { width: min(410px, calc(100% - 2 * var(--vp-exit-inline-gap))); }
+  .vp-exit-offer__layout { grid-template-columns: 1fr; min-height: 0; }
+  .vp-exit-offer__cover {
+    min-height: clamp(112px, 29vw, 144px);
+    padding-inline-end: 62px;
+    border-inline-end: 0;
+    border-block-end: 3px solid var(--vp-exit-gold);
+    background-position: center, center 41%;
+  }
+  .vp-exit-offer[data-course="embutidos-artesanales"][open] .vp-exit-offer__cover { background-position: center, center 57%; }
+  .vp-exit-offer__course p { text-wrap: initial; }
+  .vp-exit-offer__saving { margin-inline-end: 0; }
+  .vp-exit-offer__close button:focus-visible { outline-color: white; }
+}
+
+@media (max-height: 450px) {
+  .vp-exit-offer__layout { min-height: 0; }
+  .vp-exit-offer__content { padding-block: 15px 11px; }
+  .vp-exit-offer__cover { min-height: 84px; }
+  .vp-exit-offer h2 { margin-block-end: .45rem; font-size: 1.85rem; }
+  .vp-exit-offer__reduced strong { font-size: 2.7rem; }
+  .vp-exit-offer__deadline { margin-block: .55rem .65rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vp-exit-offer[open] { animation: vp-exit-enter 210ms ease-out both; }
+  .vp-exit-offer__accept { transition: background-color 160ms ease, transform 160ms ease; }
+  .vp-exit-offer__accept:active:not(:disabled) { transform: translateY(1px); }
+
+  @keyframes vp-exit-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+</style>
+<!-- vp-oferta-salida-estilos:fin -->
 <script src="https://js.stripe.com/v3/"></script>
 
 <!-- pixel-cursos:inicio -->
@@ -3159,7 +3406,211 @@ const FUENTES_SIMULADOR_CURSO = [
 
 <!-- El flujo de pago va INLINE arriba, no depende del checkout-curso.js compartido -->
 <script type="module">
-  import { createCheckoutExitFlow } from '/assets/js/checkout-oferta-salida.js';
+/* vp-oferta-salida:inicio */
+const courses = new Map([
+  ['gallinas-de-postura', 'Gallinas de Postura'],
+  ['embutidos-artesanales', 'Embutidos Artesanales'],
+]);
+
+const pesos = new Intl.NumberFormat('es-MX', {
+  style: 'currency',
+  currency: 'MXN',
+  minimumFractionDigits: 0,
+});
+const mexicoTime = new Intl.DateTimeFormat('es-MX', {
+  timeZone: 'America/Mexico_City',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+function createCheckoutExitOffer({ course, onAccept }) {
+  const title = courses.get(course);
+  if (!title || typeof window.HTMLDialogElement?.prototype.showModal !== 'function') return null;
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'vp-exit-offer';
+  dialog.dataset.course = course;
+  dialog.setAttribute('aria-labelledby', 'vp-exit-title vp-exit-course');
+  dialog.setAttribute('aria-describedby', 'vp-exit-prices vp-exit-deadline');
+  dialog.innerHTML = `
+    <div class="vp-exit-offer__layout">
+      <div class="vp-exit-offer__cover">
+        <div class="vp-exit-offer__course">
+          <span>Visión Pecuaria</span>
+          <p id="vp-exit-course"></p>
+        </div>
+      </div>
+      <div class="vp-exit-offer__content">
+        <form class="vp-exit-offer__close" method="dialog">
+          <button type="submit" aria-label="Cerrar promoción"><span aria-hidden="true">×</span></button>
+        </form>
+        <p class="vp-exit-offer__saving" data-vp-exit-saving></p>
+        <h2 id="vp-exit-title" tabindex="-1" autofocus>¡Solo por hoy!</h2>
+        <div id="vp-exit-prices" class="vp-exit-offer__prices">
+          <p class="vp-exit-offer__listed">De <del data-vp-exit-before></del></p>
+          <p class="vp-exit-offer__reduced"><span>A solo</span><strong data-vp-exit-price></strong><span>MXN</span></p>
+        </div>
+        <p id="vp-exit-deadline" class="vp-exit-offer__deadline" aria-live="polite"></p>
+        <button type="button" class="vp-exit-offer__accept" data-vp-exit-accept>Aprovechar promoción <span aria-hidden="true">→</span></button>
+        <form class="vp-exit-offer__dismiss" method="dialog"><button type="submit">Ahora no</button></form>
+      </div>
+    </div>`;
+
+  const heading = dialog.querySelector('#vp-exit-title');
+  const deadline = dialog.querySelector('#vp-exit-deadline');
+  const accept = dialog.querySelector('[data-vp-exit-accept]');
+  const dismiss = dialog.querySelector('.vp-exit-offer__dismiss button');
+  dialog.querySelector('#vp-exit-course').textContent = title;
+  let current;
+  let expirationTimer;
+
+  function close() {
+    current = undefined;
+    clearTimeout(expirationTimer);
+    if (dialog.open) dialog.close();
+  }
+
+  function expire() {
+    if (!dialog.open) return;
+    deadline.textContent = 'La promoción ha terminado.';
+    if (document.activeElement === accept) dismiss.focus();
+    accept.disabled = true;
+  }
+
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) close();
+  });
+  accept.addEventListener('click', () => {
+    if (!current) return;
+    if (current.expiresAt <= Date.now()) {
+      expire();
+      return;
+    }
+    const { offer } = current;
+    close();
+    onAccept(offer);
+  });
+
+  function show(offer) {
+    const expiresAt = Date.parse(offer?.venceEn);
+    const before = offer?.anteriorCentavos;
+    const reduced = offer?.ofertaCentavos;
+    if (dialog.open || offer?.moneda !== 'MXN' || !Number.isSafeInteger(before) ||
+        !Number.isSafeInteger(reduced) || reduced <= 0 || before - reduced !== 7000 ||
+        !(expiresAt > Date.now())) return false;
+
+    dialog.querySelector('[data-vp-exit-saving]').textContent = `Ahorras ${pesos.format((before - reduced) / 100)} MXN`;
+    dialog.querySelector('[data-vp-exit-before]').textContent = pesos.format(before / 100);
+    dialog.querySelector('[data-vp-exit-price]').textContent = pesos.format(reduced / 100);
+    const until = mexicoTime.format(expiresAt - 1);
+    deadline.textContent = `Oferta disponible hasta las ${until} h, hora de Ciudad de México.`;
+    accept.disabled = false;
+    if (!dialog.isConnected) document.body.append(dialog);
+    current = { offer, expiresAt };
+    dialog.showModal();
+    heading.focus({ preventScroll: true });
+    expirationTimer = setTimeout(expire, expiresAt - Date.now());
+    return true;
+  }
+
+  return { show, close, get open() { return dialog.open; } };
+}
+
+const formatPrice = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+
+function createCheckoutExitFlow({ backend, slug, openPayment }) {
+  let activeSession = null;
+  let quoteRequest = null;
+  let offerShown = false;
+  let acceptedOffer = null;
+  const dialog = createCheckoutExitOffer({
+    course: slug,
+    onAccept(offer) {
+      acceptedOffer = offer;
+      openPayment(offer);
+    }
+  });
+  if (!dialog) return null;
+
+  const onLanding = () => !document.hidden &&
+    !location.hash.startsWith('#mi-curso') &&
+    new URLSearchParams(location.search).get('pago') !== 'ok' &&
+    !document.querySelector('#mi-curso:not([hidden]), #modal-checkout.is-open');
+
+  return {
+    currentOffer() {
+      return Date.parse(acceptedOffer?.venceEn) > Date.now() ? acceptedOffer : null;
+    },
+
+    unavailable() {
+      acceptedOffer = null;
+    },
+
+    matchesPayment(data, promotion) {
+      return data.montoCentavos === promotion.ofertaCentavos && data.moneda === 'MXN';
+    },
+
+    opened(promotion) {
+      quoteRequest?.abort();
+      activeSession = null;
+      dialog.close();
+      const regular = document.querySelector('[data-vp-pago-normal]');
+      const discounted = document.querySelector('[data-vp-pago-promocion]');
+      if (regular) regular.hidden = Boolean(promotion);
+      discounted.hidden = true;
+    },
+
+    mounted(data, promotion, activity) {
+      if (promotion) {
+        const discounted = document.querySelector('[data-vp-pago-promocion]');
+        discounted.textContent = ' · ' + formatPrice.format(data.montoCentavos / 100) + ' MXN';
+        discounted.hidden = false;
+        return;
+      }
+
+      if (!offerShown && !activity?.body?.origenSlug && data.sessionId && data.claveEntrada) {
+        activeSession = {
+          reference: { checkout: data.sessionId, claveEntrada: data.claveEntrada },
+          headers: activity?.headers || { 'Content-Type': 'application/json' }
+        };
+      }
+    },
+
+    async dismissed() {
+      const session = activeSession;
+      activeSession = null;
+      if (offerShown || !session || !onLanding()) return;
+
+      const request = new AbortController();
+      quoteRequest?.abort();
+      quoteRequest = request;
+      const timeout = setTimeout(() => request.abort(), 8000);
+
+      try {
+        const response = await fetch(backend + '/crear-checkout-curso/promocion-salida', {
+          method: 'POST',
+          headers: session.headers,
+          body: JSON.stringify({ slug, ...session.reference }),
+          cache: 'no-store',
+          signal: request.signal
+        });
+        if (!response.ok) return;
+        const quote = await response.json();
+        if (request.signal.aborted || !onLanding() || quote.disponible !== true) return;
+
+        offerShown = dialog.show({ ...quote, reference: session.reference });
+        if (offerShown) window.vpRegalo?.sincronizar?.();
+      } catch {
+        // Una cotización fallida deja disponible el formulario normal.
+      } finally {
+        clearTimeout(timeout);
+        if (quoteRequest === request) quoteRequest = null;
+      }
+    }
+  };
+}
+/* vp-oferta-salida:fin */
 
   window.vpOfertaSalida = createCheckoutExitFlow({
     backend: BACKEND_URL,

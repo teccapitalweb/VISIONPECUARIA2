@@ -9,6 +9,12 @@ regalo = (raiz / 'componentes/regalo.html').read_text(encoding='utf-8').strip()
 pixel = (raiz / 'componentes/pixel-cursos.js').read_text(encoding='utf-8').strip()
 demos = (raiz / 'componentes/actividad-demos.js').read_text(encoding='utf-8').strip()
 visitas = (raiz / 'componentes/visitas-panel.js').read_text(encoding='utf-8').strip()
+estilos_salida = (raiz / 'assets/css/curso-oferta-salida.css').read_text(encoding='utf-8').strip()
+dialogo_salida = (raiz / 'assets/js/curso-oferta-salida.js').read_text(encoding='utf-8').strip()
+dialogo_salida = dialogo_salida.replace('export function createCheckoutExitOffer', 'function createCheckoutExitOffer', 1)
+flujo_salida = (raiz / 'assets/js/checkout-oferta-salida.js').read_text(encoding='utf-8')
+flujo_salida = re.sub(r'^import [^\n]*\n', '', flujo_salida).strip()
+flujo_salida = flujo_salida.replace('export function createCheckoutExitFlow', 'function createCheckoutExitFlow', 1)
 for nombre in ('gallinas-de-postura.html', 'embutidos-artesanales.html'):
     p = raiz / nombre
     s = p.read_text(encoding='utf-8')
@@ -20,6 +26,11 @@ for nombre in ('gallinas-de-postura.html', 'embutidos-artesanales.html'):
                lambda _: '<!-- actividad-demos:inicio -->\n<script>\n' + demos + '\n</script>\n<!-- actividad-demos:fin -->', s, flags=re.S)
     s = re.sub(r'<!-- visitas-panel:inicio -->.*?<!-- visitas-panel:fin -->',
                lambda _: '<!-- visitas-panel:inicio -->\n<script>\n' + visitas + '\n</script>\n<!-- visitas-panel:fin -->', s, flags=re.S)
+    # El dominio publica estas landings directamente, incluyendo la oferta y sus estilos.
+    s = re.sub(r'<!-- vp-oferta-salida-estilos:inicio -->.*?<!-- vp-oferta-salida-estilos:fin -->',
+               lambda _: '<!-- vp-oferta-salida-estilos:inicio -->\n<style>\n' + estilos_salida + '\n</style>\n<!-- vp-oferta-salida-estilos:fin -->', s, flags=re.S)
+    s = re.sub(r'/\* vp-oferta-salida:inicio \*/.*?/\* vp-oferta-salida:fin \*/',
+               lambda _: '/* vp-oferta-salida:inicio */\n' + dialogo_salida + '\n\n' + flujo_salida + '\n/* vp-oferta-salida:fin */', s, flags=re.S)
     # «Ya compré» abre el aula del curso dentro de la misma landing
     s = re.sub(r'href="/aula/\?curso=[a-z\-]+"', 'href="#mi-curso"', s)
     # Sin botón «Detener movimiento» en el carrusel
