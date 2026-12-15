@@ -29,6 +29,7 @@
 <meta name="stripe-pk" content="pk_live_51ThG5SDCxZfVu338m6ncLX0wUzQ4VvaJshknjfwnBTsuTFu65UiNiyx5NC1diPWQXwKqsubMOkXLMb9OGS4vEkZh00eHnjbWV4">
 
 <!-- Stripe.js para el embedded checkout -->
+<link rel="stylesheet" href="/assets/css/curso-oferta-salida.css">
 <script src="https://js.stripe.com/v3/"></script>
 
 <!-- pixel-cursos:inicio -->
@@ -2671,7 +2672,7 @@ const FUENTES_SIMULADOR_CURSO = [
 <div class="pay-overlay modal" id="modal-checkout" role="dialog" aria-modal="true" aria-label="Pago del curso">
   <div class="pay-modal">
     <div class="pay-head">
-      <b>Completa tu pago · <span data-precio-full data-precio-actual-full>$650 MXN</span></b>
+      <b>Completa tu pago<span data-vp-pago-normal> · <span data-precio-full data-precio-actual-full>$650 MXN</span></span><span data-vp-pago-promocion hidden></span></b>
       <button class="pay-close" data-close-modal="modal-checkout" aria-label="Cerrar">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
       </button>
@@ -2875,25 +2876,32 @@ const FUENTES_SIMULADOR_CURSO = [
 
   var checkoutInstance = null;
   var opening = false;
+  var promocionPago = null;
+  var revisionPago = 0;
 
-  function abrirModal(id){
+  function abrirModal(id, promocion = null){
     var m = document.getElementById(id);
     if (!m) return;
     m.classList.add('is-open');
     m.setAttribute('data-open','');
     document.body.style.overflow = 'hidden';
     if (id === 'modal-checkout') {
+      promocionPago = promocion;
+      window.vpOfertaSalida?.opened(promocion);
       window.vpActividadCursos?.abrirPago();
       window.vpRegalo?.sincronizar?.();
     }
   }
-  function cerrarModal(id){
+  function cerrarModal(id, cierreUsuario = false){
     var m = document.getElementById(id);
     if (!m) return;
+    var mostrarOferta = cierreUsuario && id === 'modal-checkout' && m.classList.contains('is-open');
     m.classList.remove('is-open');
     m.removeAttribute('data-open');
     document.body.style.overflow = '';
     if (id === 'modal-checkout') {
+      revisionPago += 1;
+      opening = false;
       window.vpActividadCursos?.cerrarStripe();
       window.vpRegalo?.sincronizar?.();
     }
@@ -2901,6 +2909,7 @@ const FUENTES_SIMULADOR_CURSO = [
       try { checkoutInstance.destroy(); } catch(e){}
       checkoutInstance = null;
     }
+    if (mostrarOferta) window.vpOfertaSalida?.dismissed();
   }
 
   // Delegación global — captura clicks ANTES de que llegue al JS compartido
@@ -2909,24 +2918,26 @@ const FUENTES_SIMULADOR_CURSO = [
     if (abrir) {
       e.preventDefault();
       e.stopImmediatePropagation();     // corta la cadena de otros listeners
-      abrirModal('modal-checkout');
-      iniciarPago({});
+      if (!document.getElementById('modal-checkout').classList.contains('is-open')) {
+        abrirModal('modal-checkout', window.vpOfertaSalida?.currentOffer());
+        iniciarPago({});
+      }
       return;
     }
     var cerrarBtn = e.target.closest('[data-close-modal]');
     if (cerrarBtn) {
-      cerrarModal(cerrarBtn.dataset.closeModal);
+      cerrarModal(cerrarBtn.dataset.closeModal, true);
       return;
     }
     if (e.target.classList && e.target.classList.contains('pay-overlay')) {
       var id = e.target.getAttribute('id');
-      if (id) cerrarModal(id);
+      if (id) cerrarModal(id, true);
     }
   }, true);  // capture: se ejecuta ANTES del bubbling normal
 
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape') {
-      document.querySelectorAll('.pay-overlay.is-open, .pay-overlay[data-open], .modal.is-open').forEach(function(m){ if (m.id) cerrarModal(m.id); });
+      document.querySelectorAll('.pay-overlay.is-open, .pay-overlay[data-open], .modal.is-open').forEach(function(m){ if (m.id) cerrarModal(m.id, true); });
     }
   });
 
@@ -2946,7 +2957,7 @@ const FUENTES_SIMULADOR_CURSO = [
   });
 
   // Muestra error visible dentro del modal-checkout
-  function renderCheckoutError(msg, detalle){
+  function renderCheckoutError(msg, detalle, reintentar = true){
     var cont = document.getElementById('checkout-container');
     if (!cont) return;
     cont.innerHTML =
@@ -2956,7 +2967,7 @@ const FUENTES_SIMULADOR_CURSO = [
         '<p style="color:var(--ink-soft); font-size:.92rem; line-height:1.5; margin-bottom:20px;">' + msg + '</p>' +
         (detalle ? '<pre style="background:#f7f5eb; border:1px solid var(--line); padding:12px; border-radius:8px; font-size:.72rem; text-align:left; color:#7a5b00; overflow-x:auto; margin-bottom:20px; max-height:120px;">' + detalle + '</pre>' : '') +
         '<div style="display:flex; gap:10px; flex-direction:column;">' +
-          '<button onclick="window.__vpRetry()" style="width:100%; padding:14px; background:var(--base); color:#fff; border:none; border-radius:12px; font-family:\'Archivo\',sans-serif; font-weight:700; font-size:.95rem; cursor:pointer;">Reintentar</button>' +
+          (reintentar ? '<button onclick="window.__vpRetry()" style="width:100%; padding:14px; background:var(--base); color:#fff; border:none; border-radius:12px; font-family:\'Archivo\',sans-serif; font-weight:700; font-size:.95rem; cursor:pointer;">Reintentar</button>' : '') +
           '<a href="' + WA_FALLBACK + '" target="_blank" rel="noopener" style="width:100%; padding:14px; background:#25D366; color:#fff; border:none; border-radius:12px; font-family:\'Archivo\',sans-serif; font-weight:700; font-size:.95rem; cursor:pointer; text-decoration:none; text-align:center; display:block;">💬 Contactar por WhatsApp</a>' +
         '</div>' +
       '</div>';
@@ -2972,6 +2983,8 @@ const FUENTES_SIMULADOR_CURSO = [
     if (opening) return;
     opening = true;
 
+    var promocion = promocionPago;
+    var revision = revisionPago;
     var cont = document.getElementById('checkout-container');
 
     function setPaso(mensaje, esError){
@@ -3003,28 +3016,35 @@ const FUENTES_SIMULADOR_CURSO = [
 
     try {
       var actividad = await window.vpActividadCursos?.prepararPago();
+      if (revision !== revisionPago) return;
       if (actividad?.yaComprado) {
         clearTimeout(timeoutId);
         if (cont) cont.innerHTML = '<div style="text-align:center;padding:30px 24px;"><h3>Ya tienes acceso a este curso</h3><p>Entra al aula con la misma cuenta.</p><a class="ya-compre" href="#mi-curso">Entrar a mi curso</a></div>';
         opening = false;
         return;
       }
+      var regalo = await window.vpRegalo?.datosCheckout?.(COURSE_SLUG);
+      if (revision !== revisionPago) return;
       var resp = await fetch(url, {
         method: 'POST',
         headers: actividad?.headers || { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...(actividad?.body || payload),
-          ...await window.vpRegalo?.datosCheckout?.(COURSE_SLUG),
+          ...regalo,
+          ...(promocion ? { promocionSalida: promocion.reference } : {}),
           meta: window.vpPx?.datosCheckout()
         }),
         signal: controller.signal
       });
       clearTimeout(timeoutId);
 
+      if (revision !== revisionPago) return;
       console.log('[VP checkout] status:', resp.status);
       var ct = resp.headers.get('content-type') || '';
       var isJSON = ct.indexOf('application/json') !== -1;
       var data = isJSON ? await resp.json() : { error: (await resp.text()).substring(0, 300) };
+
+      if (revision !== revisionPago) return;
 
       // Caso especial: ya compró este curso antes
       if (!resp.ok && data.yaComprado) {
@@ -3042,6 +3062,13 @@ const FUENTES_SIMULADOR_CURSO = [
         return;
       }
 
+      if (promocion && resp.status === 409) {
+        window.vpOfertaSalida?.unavailable();
+        renderCheckoutError('La oferta ya no está disponible. Puedes cerrar el formulario y volver al curso.', null, false);
+        opening = false;
+        return;
+      }
+
       if (!resp.ok) {
         intentos.push('POST /crear-checkout-curso → ' + resp.status + ': ' + (data.error || JSON.stringify(data)));
         throw new Error(data.error || 'Error ' + resp.status);
@@ -3050,6 +3077,12 @@ const FUENTES_SIMULADOR_CURSO = [
       if (!data.clientSecret) {
         intentos.push('POST /crear-checkout-curso → 200 pero sin clientSecret');
         throw new Error('Respuesta incompleta del servidor');
+      }
+
+      if (promocion && !window.vpOfertaSalida?.matchesPayment(data, promocion)) {
+        renderCheckoutError('No pudimos confirmar el precio de la oferta. Puedes volver a intentar.');
+        opening = false;
+        return;
       }
 
       setPaso('Cargando Stripe…');
@@ -3067,6 +3100,7 @@ const FUENTES_SIMULADOR_CURSO = [
           document.head.appendChild(s);
         });
       }
+      if (revision !== revisionPago) return;
       if (!window.Stripe) {
         renderCheckoutError('No pudimos cargar el sistema de pago (Stripe.js). Verifica tu conexión.');
         opening = false;
@@ -3077,13 +3111,12 @@ const FUENTES_SIMULADOR_CURSO = [
       console.log('[VP checkout] Inicializando Stripe con pk:', pk.substring(0, 20) + '...');
 
       var stripeClient = window.Stripe(pk);
-      checkoutInstance = await stripeClient.initEmbeddedCheckout({ clientSecret: data.clientSecret });
-      if (!document.getElementById('modal-checkout')?.classList.contains('is-open')) {
-        checkoutInstance.destroy();
-        checkoutInstance = null;
-        opening = false;
+      var instancia = await stripeClient.initEmbeddedCheckout({ clientSecret: data.clientSecret });
+      if (revision !== revisionPago) {
+        instancia.destroy();
         return;
       }
+      checkoutInstance = instancia;
       try {
         if (data.sessionId && data.claveEntrada) sessionStorage.setItem('vp_clave_entrada_' + data.sessionId, data.claveEntrada);
       } catch (_) {}
@@ -3094,6 +3127,7 @@ const FUENTES_SIMULADOR_CURSO = [
         cont.style.minHeight = '500px';
       }
       checkoutInstance.mount('#checkout-container');
+      window.vpOfertaSalida?.mounted(data, promocion, actividad);
       window.vpActividadCursos?.abrirStripe(data.sessionId, actividad?.contexto);
       window.vpPx?.checkoutMontado(data);
       console.log('[VP checkout] ✅ Stripe montado correctamente');
@@ -3102,6 +3136,7 @@ const FUENTES_SIMULADOR_CURSO = [
 
     } catch (err) {
       clearTimeout(timeoutId);
+      if (revision !== revisionPago) return;
       console.error('[VP checkout] Error:', err);
       if (err.name === 'AbortError') {
         intentos.push('Timeout: el servidor no respondió en 25 segundos (Railway puede estar dormido)');
@@ -3123,6 +3158,19 @@ const FUENTES_SIMULADOR_CURSO = [
 </script>
 
 <!-- El flujo de pago va INLINE arriba, no depende del checkout-curso.js compartido -->
+<script type="module">
+  import { createCheckoutExitFlow } from '/assets/js/checkout-oferta-salida.js';
+
+  window.vpOfertaSalida = createCheckoutExitFlow({
+    backend: BACKEND_URL,
+    slug: COURSE_SLUG,
+    openPayment(promotion) {
+      abrirModal('modal-checkout', promotion);
+      iniciarPago({});
+    }
+  });
+</script>
+
 <!-- <script type="module" src="/assets/js/checkout-curso.js"></script> -->
 
 <!-- ═════════════════════════════════════════════════════════════════════════
@@ -3537,7 +3585,8 @@ html.vp-gano .hdr{top:var(--vp-gano-h,56px)}
   }
 
   function enLanding() {
-    if (new URLSearchParams(location.search).get('pago') === 'ok' || location.hash.startsWith('#mi-curso')) return false;
+    if (new URLSearchParams(location.search).get('pago') === 'ok' || location.hash.startsWith('#mi-curso') ||
+        document.querySelector('dialog.vp-exit-offer[open]')) return false;
     const aula = document.getElementById('mi-curso');
     const pago = document.getElementById('modal-checkout');
     return !(aula && !aula.hidden) && !(pago && (pago.hasAttribute('data-open') ||

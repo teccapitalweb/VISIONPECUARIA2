@@ -88,7 +88,8 @@ html.vp-gano .hdr{top:var(--vp-gano-h,56px)}
   }
 
   function enLanding() {
-    if (new URLSearchParams(location.search).get('pago') === 'ok' || location.hash.startsWith('#mi-curso')) return false;
+    if (new URLSearchParams(location.search).get('pago') === 'ok' || location.hash.startsWith('#mi-curso') ||
+        document.querySelector('dialog.vp-exit-offer[open]')) return false;
     const aula = document.getElementById('mi-curso');
     const pago = document.getElementById('modal-checkout');
     return !(aula && !aula.hidden) && !(pago && (pago.hasAttribute('data-open') ||
