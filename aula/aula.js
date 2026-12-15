@@ -749,7 +749,7 @@ const HERRAMIENTAS = {
     nombre: 'Simulador de Parvada',
     desc: 'Proyecta la postura semana a semana, costos, punto de equilibrio y el calendario de vacunación de tu parvada con tus propios números.',
     fuentes: [
-      '/herramienta-gallinas.html',
+      '/herramienta-gallinas.html?v=simulador-20261215',
       'https://raw.githubusercontent.com/teccapitalweb/VISIONPECUARIA2/ad351071f5dad01394ac942748041982e4db6cfd/herramienta-gallinas.html'
     ],
     marca: 'id="inAves"'
@@ -759,7 +759,7 @@ const HERRAMIENTAS = {
     nombre: 'Formulador de Lotes',
     desc: 'Ajusta tus ingredientes y calcula rendimiento, merma y precios de venta por kilo.',
     fuentes: [
-      '/herramienta-embutidos.html',
+      '/herramienta-embutidos.html?v=simulador-20261215',
       'https://raw.githubusercontent.com/teccapitalweb/VISIONPECUARIA2/ad351071f5dad01394ac942748041982e4db6cfd/herramienta-embutidos.html'
     ],
     marca: 'id="loteKg"'
@@ -786,54 +786,80 @@ let ultimaCargaHerramienta = 0;
 function abrirHerramienta(h) {
   let ov = document.getElementById('herr-ov');
   if (!ov) {
-    ov = document.createElement('div');
+    ov = document.createElement('dialog');
     ov.id = 'herr-ov';
+    ov.setAttribute('aria-labelledby', 'herr-ov-titulo');
     ov.innerHTML = `
       <div class="herr-ov__bar">
-        <button class="btn btn--ghost btn--sm" id="herr-ov-volver" type="button">${ico('atras')} Volver al aula</button>
+        <button class="btn btn--ghost btn--sm" id="herr-ov-volver" type="button" autofocus>${ico('atras')} Volver al aula</button>
         <span id="herr-ov-titulo"></span>
       </div>
-      <div class="herr-ov__estado" id="herr-ov-estado"><span class="herr-ov__spin"></span><span id="herr-ov-txt">Cargando…</span></div>
-      <iframe id="herr-ov-frame" title="Herramienta del curso" style="display:none"></iframe>`;
+      <div class="herr-ov__estado" id="herr-ov-estado">
+        <span class="herr-ov__spin" aria-hidden="true"></span>
+        <span id="herr-ov-txt" role="status">Cargando…</span>
+        <button class="btn btn--primary" id="herr-ov-reintentar" type="button" hidden>Reintentar</button>
+      </div>
+      <iframe id="herr-ov-frame" title="Herramienta del curso" hidden></iframe>`;
     document.body.appendChild(ov);
-    ov.querySelector('#herr-ov-volver').addEventListener('click', () => {
-      ov.hidden = true;
-      document.body.style.overflow = '';
-      const f = ov.querySelector('#herr-ov-frame');
-      f.removeAttribute('srcdoc'); f.style.display = 'none';
-      ov.querySelector('#herr-ov-estado').style.display = '';
-    });
+    ov.querySelector('#herr-ov-volver').addEventListener('click', () => ov.close());
   }
-  ov.dataset.herramienta = h.id;
-  ov.hidden = false;
-  const carga = ++ultimaCargaHerramienta;
-  const activa = () => !ov.hidden && carga === ultimaCargaHerramienta;
-  document.body.style.overflow = 'hidden';
-  ov.querySelector('#herr-ov-titulo').textContent = h.nombre;
+
   const frame = ov.querySelector('#herr-ov-frame');
+  const estado = ov.querySelector('#herr-ov-estado');
+  const mensaje = ov.querySelector('#herr-ov-txt');
+  const spinner = ov.querySelector('.herr-ov__spin');
+  const reintentar = ov.querySelector('#herr-ov-reintentar');
+  const carga = ++ultimaCargaHerramienta;
+  const activa = () => ov.open && carga === ultimaCargaHerramienta;
+  if (!ov.open) {
+    const overflow = document.body.style.overflow;
+    ov.addEventListener('close', () => {
+      document.body.style.overflow = overflow;
+      frame.onload = null;
+      frame.hidden = true;
+      frame.removeAttribute('srcdoc');
+    }, { once: true });
+    ov.dataset.herramienta = h.id;
+    ov.querySelector('#herr-ov-titulo').textContent = h.nombre;
+    ov.showModal();
+    document.body.style.overflow = 'hidden';
+  }
   frame.title = h.nombre;
-  const est = ov.querySelector('#herr-ov-estado');
-  const txt = ov.querySelector('#herr-ov-txt');
-  est.style.display = ''; txt.textContent = 'Cargando…';
+  reintentar.hidden = true;
+  estado.hidden = false;
+  frame.hidden = true;
+  spinner.hidden = false;
+  mensaje.textContent = 'Cargando…';
+  reintentar.onclick = () => {
+    ov.querySelector('#herr-ov-volver').focus();
+    abrirHerramienta(h);
+  };
+
   (async () => {
-    for (const u of h.fuentes) {
+    for (const url of h.fuentes) {
       if (!activa()) return;
       try {
-        const r = await fetch(u, { cache: 'no-store' });
+        const r = await fetch(url, { cache: 'no-store', signal: globalThis.AbortSignal?.timeout?.(8000) });
         if (!r.ok) continue;
         const html = await r.text();
         if (!activa()) return;
         if (!html.includes(h.marca)) continue;
-        frame.addEventListener('load', () => {
-          if (!activa()) return;
-          est.style.display = 'none';
-          frame.style.display = '';
-        }, { once: true });
+        frame.onload = () => {
+          if (!activa() || !frame.contentDocument) return;
+          estado.hidden = true;
+          frame.hidden = false;
+          frame.contentDocument.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !event.defaultPrevented && !frame.contentDocument.querySelector('dialog[open]')) ov.close();
+          });
+        };
         frame.srcdoc = html;
         return;
       } catch (_) {}
     }
-    if (activa()) txt.textContent = 'No se pudo cargar la herramienta. Revisa tu conexión e intenta de nuevo.';
+    if (!activa()) return;
+    spinner.hidden = true;
+    mensaje.textContent = 'No se pudo cargar la herramienta. Revisa tu conexión y vuelve a intentar.';
+    reintentar.hidden = false;
   })();
 }
 

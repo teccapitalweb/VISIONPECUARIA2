@@ -1943,7 +1943,7 @@
       <div class="herr-info">
         <span class="herr-tag">Herramienta incluida</span>
         <h3 id="herrCursoTitulo">Simulador de Parvada</h3>
-        <p>Estima cuántos huevos producirá tu parvada, cuánto te costará y cuándo recuperarás la inversión.</p>
+        <p>Prueba distintos tamaños de parvada y compara al instante el costo por huevo, la ganancia y cuánto tardarías en recuperar tu inversión.</p>
       </div>
       <div class="herr-preview">
         <svg viewBox="0 0 140 104" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -2344,7 +2344,7 @@ function crearActividadDemo({ curso, overlay, frame, duracion, claveFin, finId, 
 <!-- visitas-panel:fin -->
 <script>
 const FUENTES_SIMULADOR_CURSO = [
-  '/herramienta-gallinas.html',
+  '/herramienta-gallinas.html?v=simulador-20261215',
   'https://raw.githubusercontent.com/teccapitalweb/VISIONPECUARIA2/ad351071f5dad01394ac942748041982e4db6cfd/herramienta-gallinas.html'
 ];
 (function(){
@@ -2358,7 +2358,7 @@ const FUENTES_SIMULADOR_CURSO = [
   if (!overlay || !abrir) return;
   var actividad = crearActividadDemo({ curso: 'gallinas', overlay, frame, duracion: 150000,
     claveFin: 'vp_simulador_demo_fin', finId: 'overlayDemo', selectorFin: '.ver', atributoFin: 'class',
-    selectorCampos: '#parametros input, #parametros select', selectorBotones: '.tabs button:not(.activa)' });
+    selectorCampos: '#parametros input, #parametros select', selectorBotones: '.tabs button:not(.activa), .ajuste-rapido button' });
   var FUENTES = FUENTES_SIMULADOR_CURSO;
   var cargado = false, cargando = false, overflowPrevio = '';
 

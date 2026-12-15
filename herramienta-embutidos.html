@@ -5,32 +5,243 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Formulador de Lotes · Visión Pecuaria</title>
 <style>
-:root{color-scheme:light;--papel:#faf5ef;--blanco:#fff;--tinta:#30231e;--sec:#71584c;--acento:#a23f20;--oscuro:#712b16;--borde:#e9d9cd;--suave:#f8e8db;--dorado:#f8d394;--radio:16px;font-family:system-ui,sans-serif}
-*{box-sizing:border-box}body{margin:0;color:var(--tinta);background:var(--papel);line-height:1.45}h1,h2,p{margin:0}button,input,select{font:inherit;color:inherit}button,a,input,select,summary{touch-action:manipulation}:focus-visible{outline:2px solid var(--acento);outline-offset:3px}
-.barra{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px max(14px,env(safe-area-inset-right)) 13px max(14px,env(safe-area-inset-left));background:var(--oscuro);color:white}.barra b{display:block;font-size:1rem}.barra small{display:block;color:#ffe9d7;font-size:.74rem}.reloj{display:none;white-space:nowrap;border-radius:999px;padding:5px 9px;background:#fff0dc;color:#712b16;font-weight:750;font-size:.77rem;font-variant-numeric:tabular-nums}body.demo .reloj{display:block}
-.wrap{width:min(100%,1140px);margin:auto;padding:clamp(14px,3vw,29px);display:grid;grid-template-columns:minmax(244px,.74fr) minmax(0,1.26fr);grid-template-areas:'intro intro' 'config resumen' 'config ingredientes' 'config acciones';gap:14px;align-items:start}.intro{grid-area:intro}.intro h1{font-size:clamp(1.45rem,4vw,2.1rem);line-height:1.1;letter-spacing:-.04em}.intro p{color:var(--sec);margin-top:6px;font-size:.89rem}
-.panel,.ingredientes,.kpi{min-width:0;background:white;border:1px solid var(--borde);border-radius:var(--radio);box-shadow:0 5px 18px #58351b0c}.panel{grid-area:config}.panel summary{padding:13px 15px;cursor:pointer;font-weight:800}.campos{padding:0 14px 13px}.campos h2,.ingredientes h2{font-size:1.02rem;letter-spacing:-.02em}.cuadricula{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin-top:8px}.cuadricula .todo{grid-column:1/-1}
-label{display:block;min-width:0;font-size:.78rem;font-weight:700;color:var(--sec)}input,select{display:block;width:100%;min-width:0;min-height:43px;padding:7px 8px;margin-top:3px;border:1px solid var(--borde);border-radius:9px;background:#fffdfa;font-size:16px;color:var(--tinta)}
-.resumen{grid-area:resumen;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:12px 13px}.kpi:first-child{background:var(--oscuro);border-color:var(--oscuro);color:white}.kpi small{display:block;color:var(--sec);font-size:.73rem;font-weight:750}.kpi:first-child small{color:#ffe7d5}.kpi strong{display:block;margin-top:3px;font-size:clamp(1.08rem,4vw,1.57rem);line-height:1.12;letter-spacing:-.035em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.kpi:first-child strong{color:var(--dorado)}.kpi p{margin-top:4px;font-size:.71rem;line-height:1.3;color:inherit}
-.ingredientes{grid-area:ingredientes;padding:14px}.explica{margin:3px 0 10px;color:var(--sec);font-size:.79rem}.fila{display:grid;grid-template-columns:minmax(115px,1.25fr) repeat(3,minmax(67px,.65fr)) 34px;gap:6px;align-items:end;padding:8px 0;border-bottom:1px solid var(--borde)}.fila output{display:block;padding:7px 0;min-height:43px;font-weight:750;color:var(--tinta);overflow-wrap:anywhere}.fila button{min-height:42px;font-size:1.1rem;padding:0}.ingredientes .agregar{margin-top:11px}.nota{color:var(--sec);font-size:.75rem;margin-top:10px}
-.acciones{grid-area:acciones;display:flex;gap:8px;flex-wrap:wrap}.boton{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 13px;border-radius:10px;border:1px solid var(--borde);background:white;color:var(--tinta);font-size:.85rem;font-weight:750;text-decoration:none;cursor:pointer}.principal{background:var(--acento);color:white;border-color:var(--acento)}.boton:hover{border-color:var(--acento)}button:disabled{opacity:.56;cursor:not-allowed}.estado{flex-basis:100%;font-size:.79rem;color:var(--sec);min-height:1.2em}
-.pie{font-size:.75rem;color:var(--sec);padding:0 16px 18px;text-align:center}.ficha{display:none}dialog{box-sizing:border-box;width:min(420px,calc(100% - 24px));max-height:calc(100% - 24px);padding:20px;border:1px solid var(--borde);border-radius:18px;background:white;color:var(--tinta)}dialog::backdrop{background:#33231fcc}dialog h2{font-size:1.35rem}dialog p{color:var(--sec);margin:6px 0 14px}dialog .boton{display:flex;margin-top:6px}
-@media(max-width:765px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:'intro' 'resumen' 'config' 'ingredientes' 'acciones';gap:10px}.ingredientes,.kpi{padding:11px}.fila{grid-template-columns:repeat(3,minmax(0,1fr)) 31px}.fila label:first-child{grid-column:1/-1}.barra b{font-size:.91rem}}
-@media print{body{background:white}body>:not(.ficha),body.demo .ficha{display:none!important}.ficha{display:block;color:#222;font-size:11pt}.ficha table{border-collapse:collapse;width:100%;margin-top:12px}.ficha th,.ficha td{text-align:left;padding:5px;border-bottom:1px solid #ccc}.ficha h1{font-size:20pt}.ficha p{margin:7px 0}}
+:root {
+  color-scheme: light;
+  --papel: #faf5ef;
+  --blanco: #fff;
+  --tinta: #30231e;
+  --sec: #6c5144;
+  --acento: #a23f20;
+  --oscuro: #712b16;
+  --borde: #e9d9cd;
+  --suave: #f8e8db;
+  --dorado: #f8d394;
+  --radio: 18px;
+  font-family: system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--tinta); background: var(--papel); line-height: 1.45; }
+h1, h2, p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button, a, input, select, summary { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  padding: .75rem max(1rem, env(safe-area-inset-right)) .75rem max(1rem, env(safe-area-inset-left));
+  background: var(--oscuro);
+  color: white;
+}
+.barra small { display: block; color: #ffe9d7; font-size: .84rem; font-weight: 700; }
+.reloj {
+  display: none;
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: .3rem .6rem;
+  background: #fff0dc;
+  color: var(--oscuro);
+  font-size: .82rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+body.demo .reloj { display: block; }
+.solo-demo, body.demo .solo-aula { display: none; }
+body.demo .solo-demo { display: flex; }
+.wrap {
+  width: min(100%, 76rem);
+  margin: auto;
+  padding: clamp(.75rem, 3vw, 1.85rem);
+  display: grid;
+  grid-template-columns: minmax(15rem, .8fr) minmax(0, 1.2fr);
+  grid-template-areas: "intro intro" "config resumen" "config ingredientes" "config acciones";
+  gap: .85rem;
+  align-items: start;
+}
+body.demo .wrap {
+  grid-template-areas: "intro intro" "config resumen" "config prueba" "config ingredientes" "config acciones";
+}
+.intro {
+  grid-area: intro;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .8rem;
+  padding: clamp(.95rem, 3vw, 1.55rem);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: linear-gradient(120deg, #fffdfa 47%, #f6e4d8);
+}
+.intro h1 { font-size: clamp(1.5rem, 4vw, 2.5rem); line-height: 1.08; letter-spacing: -.04em; }
+.intro p { color: var(--sec); margin-top: .35rem; max-width: 50ch; }
+.intro__nav { display: flex; flex-wrap: wrap; gap: .45rem; }
+.panel, .ingredientes, .kpi, .prueba {
+  min-width: 0;
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: 0 4px 16px #58351b0b;
+}
+.panel, .ingredientes { scroll-margin-block-start: 1rem; }
+.panel { grid-area: config; }
+.panel summary { min-height: 44px; padding: .85rem 1rem; cursor: pointer; font-weight: 800; }
+.campos { padding: 0 1rem 1rem; }
+.ingredientes h2, .prueba h2 { font-size: clamp(1.13rem, 3vw, 1.35rem); letter-spacing: -.02em; }
+.cuadricula { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-top: .75rem; }
+.cuadricula .todo { grid-column: 1/-1; }
+label { display: block; min-width: 0; font-size: .88rem; font-weight: 700; color: var(--sec); }
+input, select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: .45rem .55rem;
+  margin-top: .25rem;
+  border: 1px solid #d9c5b7;
+  border-radius: 10px;
+  background: #fffdfa;
+  color: var(--tinta);
+  font-size: 16px;
+}
+input[aria-invalid="true"] { border-color: var(--acento); background: #fff3ef; }
+.resumen { grid-area: resumen; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.kpi { padding: clamp(.7rem, 2vw, 1rem); }
+.kpi:first-child { background: var(--oscuro); border-color: var(--oscuro); color: white; }
+.kpi dt { color: var(--sec); font-size: .86rem; font-weight: 700; line-height: 1.25; }
+.kpi:first-child dt { color: #ffe7d5; }
+.kpi dd { margin: .3rem 0 0; }
+.kpi strong {
+  display: block;
+  font-size: clamp(1.17rem, 4.7vw, 1.72rem);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.kpi:first-child strong { color: var(--dorado); }
+.kpi span { display: block; margin-top: .3rem; font-size: .82rem; line-height: 1.25; }
+.resultados { margin: 0; }
+.prueba {
+  grid-area: prueba;
+  flex-direction: column;
+  align-items: start;
+  gap: .45rem;
+  padding: .9rem 1rem;
+  background: #fff9ef;
+}
+.prueba p, .explica { font-size: .92rem; color: var(--sec); }
+.prueba__acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+.prueba__estado:empty { display: none; }
+.ingredientes { grid-area: ingredientes; padding: clamp(.75rem, 2vw, 1rem); }
+.explica { margin: .25rem 0 .65rem; }
+.fila {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 1.45fr) repeat(2, minmax(4.25rem, .82fr)) minmax(4.7rem, .85fr) 44px;
+  gap: .45rem;
+  align-items: end;
+  padding: .65rem 0;
+  border-bottom: 1px solid var(--borde);
+}
+.fila__total { min-width: 0; line-height: 1.2; }
+.fila__total span, .fila__total output, .fila__total small { display: block; overflow-wrap: anywhere; }
+.fila__total span { font-size: .82rem; font-weight: 700; color: var(--sec); }
+.fila__total output { margin-top: .25rem; font-weight: 750; }
+.fila__total small { margin-top: .18rem; font-size: .81rem; color: var(--sec); }
+.fila .fila__quitar { width: 44px; font-size: 1.25rem; padding: 0; }
+.ingredientes .agregar { margin-top: .8rem; }
+.nota { color: var(--sec); font-size: .83rem; margin-top: .75rem; }
+.acciones { grid-area: acciones; display: flex; gap: .5rem; flex-wrap: wrap; }
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .48rem .78rem;
+  border-radius: 10px;
+  border: 1px solid #dbc7b9;
+  background: var(--blanco);
+  color: var(--oscuro);
+  font-size: .89rem;
+  font-weight: 750;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.principal { background: var(--acento); color: white; border-color: var(--acento); }
+.boton:hover { border-color: var(--acento); }
+.principal:hover { background: var(--oscuro); border-color: var(--oscuro); }
+button:disabled { opacity: .58; cursor: not-allowed; }
+.estado { flex-basis: 100%; color: var(--sec); font-size: .9rem; }
+.estado:empty { display: none; }
+.estado--alerta { color: var(--oscuro); font-weight: 700; }
+.pie { font-size: .83rem; color: var(--sec); padding: 0 1rem 1.1rem; text-align: center; }
+.ficha { display: none; }
+dialog {
+  width: min(27rem, calc(100% - 1.5rem));
+  max-height: calc(100% - 1.5rem);
+  padding: 1.25rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: white;
+  color: var(--tinta);
+}
+dialog::backdrop { background: #33231fcc; }
+dialog h2 { font-size: 1.35rem; }
+dialog p { color: var(--sec); margin: .4rem 0 .8rem; }
+dialog .boton { display: flex; margin-top: .4rem; }
+@media (max-width: 920px) {
+  .fila { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(4rem, .85fr) 44px; }
+  .fila__nombre { grid-column: 1/-2; }
+  .fila__total { grid-column: 3/-1; }
+  .fila__quitar { grid-column: -2/-1; grid-row: 1; justify-self: end; }
+}
+@media (max-width: 765px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "resumen" "config" "ingredientes" "acciones"; }
+  body.demo .wrap { grid-template-areas: "intro" "resumen" "prueba" "config" "ingredientes" "acciones"; }
+  .ingredientes, .kpi { padding: .75rem; }
+}
+@media print {
+  body { background: white; }
+  body > :not(.ficha), body.demo .ficha { display: none !important; }
+  .ficha { display: block; color: #222; font-size: 11pt; }
+  .ficha table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+  .ficha th, .ficha td { text-align: left; padding: 5px; border-bottom: 1px solid #ccc; }
+  .ficha h1 { font-size: 20pt; }
+  .ficha p { margin: 7px 0; }
+}
 </style>
 </head>
 <body>
-<header class="barra"><div><small>Visión Pecuaria · Embutidos Artesanales</small><b>Formulador de Lotes</b></div><span class="reloj">Demo · <span id="reloj">3:00</span></span></header>
+<header class="barra"><small>Visión Pecuaria · Embutidos Artesanales</small><span class="reloj">Demo · <span id="reloj">3:00</span></span></header>
 <main class="wrap">
-  <div class="intro"><h1>Planea tu siguiente lote</h1><p>Ajusta cantidades, calcula la merma y define tus precios por kilo.</p></div>
-  <section class="resumen" aria-label="Resultados del lote">
-    <div class="kpi"><small>Costo por kg terminado</small><strong id="costoKg">—</strong><p id="costoTotal"></p></div>
-    <div class="kpi"><small>Rendimiento estimado</small><strong id="rendimiento">—</strong><p id="mermaKg"></p></div>
-    <div class="kpi"><small>Precio sugerido · menudeo</small><strong id="menudeo">—</strong><p id="margenMenudeo"></p></div>
-    <div class="kpi"><small>Precio sugerido · mayoreo</small><strong id="mayoreo">—</strong><p id="margenMayoreo"></p></div>
+  <header class="intro">
+    <div><h1>Formulador de Lotes</h1><p>Calcula cuánto te cuesta cada kilo y a qué precio podrías venderlo.</p></div>
+    <nav class="intro__nav" aria-label="Ir a la edición del lote">
+      <button class="boton" type="button" id="editarLote">Editar lote <span aria-hidden="true">&nbsp;↓</span></button>
+      <a class="boton" href="#ingredientes">Ver ingredientes <span aria-hidden="true">&nbsp;↓</span></a>
+    </nav>
+  </header>
+  <dl class="resumen resultados" aria-label="Resultados del lote">
+    <div class="kpi"><dt>Costo por kilo terminado</dt><dd><strong id="costoKg">—</strong><span id="costoTotal"></span></dd></div>
+    <div class="kpi"><dt>Rendimiento estimado</dt><dd><strong id="rendimiento">—</strong><span id="mermaKg"></span></dd></div>
+    <div class="kpi"><dt>Precio sugerido de menudeo</dt><dd><strong id="menudeo">—</strong><span id="margenMenudeo"></span></dd></div>
+    <div class="kpi"><dt>Precio sugerido de mayoreo</dt><dd><strong id="mayoreo">—</strong><span id="margenMayoreo"></span></dd></div>
+  </dl>
+  <section class="prueba solo-demo" aria-labelledby="tituloPrueba">
+    <h2 id="tituloPrueba">¿Qué cambia si haces un kilo más?</h2>
+    <p>Prueba con el lote de ejemplo. En el aula podrás guardar e imprimir tus propias fichas.</p>
+    <div class="prueba__acciones">
+      <button type="button" class="boton" id="simularMas">Sumar 1 kg al lote</button>
+      <a class="boton principal" id="verCurso" target="_top" href="/embutidos-artesanales#inscribete">Ver curso e inscripción</a>
+    </div>
+    <p id="pruebaEstado" class="prueba__estado" role="status"></p>
   </section>
   <details class="panel" id="config" open>
-    <summary>Datos del lote</summary>
+    <summary id="configTitulo">Datos del lote</summary>
     <div class="campos">
       <label>Producto<select id="producto"><option>Chorizo rojo</option><option>Chorizo verde</option><option>Longaniza</option><option>Carne enchilada</option><option>Fórmula propia</option></select></label>
       <div class="cuadricula">
@@ -43,22 +254,29 @@ label{display:block;min-width:0;font-size:.78rem;font-weight:700;color:var(--sec
       </div>
     </div>
   </details>
-  <section class="ingredientes" aria-labelledby="tituloIngredientes">
+  <section class="ingredientes" id="ingredientes" aria-labelledby="tituloIngredientes" tabindex="-1">
     <h2 id="tituloIngredientes">Ingredientes y costos</h2>
     <p class="explica">Anota los gramos de cada ingrediente por kg de mezcla base y su precio por kilo.</p>
     <div id="filas"></div>
+    <p class="nota" id="sinIngredientes" hidden>Añade un ingrediente para calcular el costo del lote.</p>
     <button type="button" class="boton agregar" id="agregar">Añadir ingrediente</button>
     <p class="nota">Los ejemplos sirven para practicar el costeo. Para producción, usa una formulación validada. Si lleva sal de cura, registra solo su costo en gastos del lote.</p>
   </section>
-  <div class="acciones"><button type="button" class="boton principal" id="guardar">Guardar lote</button><button type="button" class="boton" id="imprimir">Imprimir ficha</button><p class="estado" id="estado" role="status"></p></div>
+  <div class="acciones">
+    <button type="button" class="boton principal solo-aula" id="guardar">Guardar lote</button>
+    <button type="button" class="boton solo-aula" id="imprimir">Imprimir ficha</button>
+    <button type="button" class="boton solo-aula" id="cargarReciente" hidden>Cargar lote guardado</button>
+    <p class="estado" id="estado" role="status"></p>
+    <p class="estado solo-aula" id="estadoGuardado" role="status"></p>
+  </div>
 </main>
 <p class="pie">Los márgenes se calculan sobre el precio de venta. Las cantidades y precios son estimaciones.</p>
 <section class="ficha" id="ficha"></section>
 <dialog id="fin" aria-labelledby="finTitulo">
   <h2 id="finTitulo">Tu prueba terminó</h2>
-  <p>Con el curso Embutidos Artesanales puedes formular más lotes, guardarlos e imprimir tus fichas de producción.</p>
-  <a class="boton principal" id="inscribir" target="_top" href="https://visionpecuariamx.com/embutidos-artesanales#inscribete">Registrarme al curso</a>
-  <a class="boton" id="volver" target="_top" href="https://visionpecuariamx.com/embutidos-artesanales#herramienta">Volver al curso</a>
+  <p>Con el curso Embutidos Artesanales puedes calcular el costo y el precio de tus propios lotes, guardarlos e imprimir sus fichas.</p>
+  <a class="boton principal" id="inscribir" target="_top" href="/embutidos-artesanales#inscribete">Registrarme al curso</a>
+  <a class="boton" id="volver" target="_top" href="/embutidos-artesanales#herramienta">Volver al curso</a>
 </dialog>
 <script>
 'use strict';
@@ -81,6 +299,30 @@ const demo = enDemo || new URLSearchParams(location.search).get('demo') === '1';
 const principal = document.querySelector('main');
 const filas = $('filas');
 let datos = null;
+let productoActual = $('producto').value;
+let ingredientesEditados = false;
+let textoCargado = null;
+let loteCargado = null;
+let guardadoInvalido = false;
+let guardando = false;
+
+const botonGuardar = $('guardar');
+const avisoGuardado = $('estadoGuardado');
+const cargarReciente = $('cargarReciente');
+const sumarLote = $('simularMas');
+
+function actualizarControles() {
+  const listo = Boolean(datos && datos.terminado > 0);
+  botonGuardar.disabled = demo || !listo || guardando || guardadoInvalido;
+  $('imprimir').disabled = demo || !listo;
+  const kg = $('loteKg');
+  sumarLote.disabled = !Number.isFinite(kg.valueAsNumber) || kg.valueAsNumber + 1 > Number(kg.max);
+}
+
+function informarGuardado(mensaje, alerta = false) {
+  avisoGuardado.textContent = mensaje;
+  avisoGuardado.classList.toggle('estado--alerta', alerta);
+}
 
 function campoNumerico(el){
   return el.value === '' ? 0 : el.valueAsNumber;
@@ -88,11 +330,21 @@ function campoNumerico(el){
 function agregarFila([nombre='',gramos=0,precio=0] = []){
   const row = document.createElement('div');
   row.className = 'fila';
-  row.innerHTML = '<label>Ingrediente<input data-nombre maxlength="64" placeholder="Ej. chile seco"></label><label>g / kg<input data-gramos type="number" min="0" max="10000" step="any" inputmode="decimal"></label><label>$ / kg<input data-precio type="number" min="0" max="1000000" step="any" inputmode="decimal"></label><label>Por lote<output data-lote></output></label><button type="button" class="boton" aria-label="Quitar ingrediente">×</button>';
+  row.innerHTML = '<label class="fila__nombre">Ingrediente<input data-nombre maxlength="64" placeholder="Nombre del ingrediente"></label>' +
+    '<label>Gramos por kg<input data-gramos type="number" min="0" max="10000" step="any" inputmode="decimal"></label>' +
+    '<label>Precio por kg<input data-precio type="number" min="0" max="1000000" step="any" inputmode="decimal"></label>' +
+    '<div class="fila__total"><span>Por lote</span><output data-lote aria-label="Cantidad por lote"></output><small data-costo-fila></small></div>' +
+    '<button type="button" class="boton fila__quitar" aria-label="Quitar ingrediente">×</button>';
   row.querySelector('[data-nombre]').value = nombre;
   row.querySelector('[data-gramos]').value = gramos;
   row.querySelector('[data-precio]').value = precio;
-  row.querySelector('button').onclick = () => { row.remove(); actualizar(); };
+  row.querySelector('button').onclick = () => {
+    const siguiente = row.nextElementSibling || row.previousElementSibling;
+    row.remove();
+    ingredientesEditados = true;
+    actualizar();
+    (siguiente?.querySelector('[data-nombre]') || $('agregar')).focus();
+  };
   filas.append(row);
   return row;
 }
@@ -102,16 +354,20 @@ function cargarFilas(lista){
   actualizar();
 }
 function actualizar(){
-  const invalido = principal.querySelector('input:invalid');
+  $('sinIngredientes').hidden = filas.childElementCount > 0;
+  for (const input of principal.querySelectorAll('input[aria-invalid]')) input.removeAttribute('aria-invalid');
+  const invalidos = [...principal.querySelectorAll('input:invalid')];
+  const invalido = invalidos[0];
   if (invalido){
+    for (const input of invalidos) input.setAttribute('aria-invalid','true');
     const etiqueta = invalido.labels[0].textContent.trim();
     const rango = numero.format(+invalido.min) + ' a ' + numero.format(+invalido.max);
     $('estado').textContent = `Revisa «${etiqueta}». Ingresa un valor de ${rango}.`;
     for (const id of ['costoKg','rendimiento','menudeo','mayoreo']) $(id).textContent = '—';
     for (const id of ['costoTotal','mermaKg','margenMenudeo','margenMayoreo']) $(id).textContent = '';
-    for (const cantidad of filas.querySelectorAll('[data-lote]')) cantidad.textContent = '—';
+    for (const cantidad of filas.querySelectorAll('[data-lote], [data-costo-fila]')) cantidad.textContent = '—';
     datos = null;
-    $('guardar').disabled = $('imprimir').disabled = true;
+    actualizarControles();
     return;
   }
   const kg = campoNumerico($('loteKg')), merma = campoNumerico($('merma')), extras = campoNumerico($('extras'));
@@ -122,6 +378,7 @@ function actualizar(){
     const precio = campoNumerico(row.querySelector('[data-precio]'));
     const cantidad = gramos * kg, costo = cantidad / 1000 * precio;
     row.querySelector('[data-lote]').textContent = cantidad >= 1000 ? numero.format(cantidad / 1000) + ' kg' : numero.format(cantidad) + ' g';
+    row.querySelector('[data-costo-fila]').textContent = moneda.format(costo);
     return {nombre,gramos,precio,cantidad,costo};
   });
   const mezcla = detalles.reduce((s,r)=>s+r.cantidad,0) / 1000;
@@ -140,21 +397,138 @@ function actualizar(){
   $('margenMenudeo').textContent = numero.format(margenR) + '% de margen';
   $('margenMayoreo').textContent = numero.format(margenM) + '% de margen';
   datos = {detalles,terminado,total,costoKg,precioR,precioM,kg,merma};
-  $('guardar').disabled = demo || terminado <= 0;
-  $('imprimir').disabled = demo || terminado <= 0;
+  actualizarControles();
   $('estado').textContent = terminado <= 0
     ? 'Revisa las cantidades y la merma para obtener un rendimiento mayor que cero.'
-    : demo ? 'Guardar e imprimir están disponibles en el aula.' : '';
+    : '';
 }
-principal.addEventListener('input',actualizar);
-$('producto').addEventListener('change',()=>cargarFilas(ejemplos[$('producto').value]));
-$('agregar').onclick = () => { const row=agregarFila(); row.querySelector('input').focus(); actualizar(); };
-$('guardar').onclick = () => {
-  if (demo || !datos?.terminado) return;
+principal.addEventListener('input', event => {
+  if (filas.contains(event.target)) ingredientesEditados = true;
+  $('pruebaEstado').textContent = '';
+  actualizar();
+});
+$('producto').addEventListener('change', () => {
+  const producto = $('producto').value;
+  if (ingredientesEditados && !window.confirm('¿Cargar los ingredientes de este producto? Se reemplazará la lista de esta pestaña.')) {
+    $('producto').value = productoActual;
+    return;
+  }
+  productoActual = producto;
+  ingredientesEditados = false;
+  cargarFilas(ejemplos[producto]);
+});
+$('agregar').onclick = () => {
+  const row = agregarFila();
+  ingredientesEditados = true;
+  row.querySelector('input').focus();
+  actualizar();
+};
+$('editarLote').onclick = () => {
+  $('config').open = true;
+  $('configTitulo').focus();
+};
+sumarLote.onclick = () => {
+  const campo = $('loteKg');
+  if (sumarLote.disabled) return;
+  campo.valueAsNumber += 1;
+  actualizar();
+  $('pruebaEstado').textContent = datos?.terminado > 0
+    ? 'Base de ' + numero.format(datos.kg) + ' kg · Costo del lote: ' + moneda.format(datos.total)
+    : 'Revisa los campos marcados para calcular el nuevo costo.';
+};
+function leerLoteGuardado() {
+  const texto = localStorage.getItem(claveLote);
+  if (texto === null) return { texto, lote: null };
+  const lote = JSON.parse(texto);
+  if (!Object.hasOwn(ejemplos, lote?.producto) || !Array.isArray(lote.campos) ||
+      !Array.isArray(lote.filas) || !lote.filas.every(Array.isArray)) {
+    throw new Error('Lote guardado ilegible');
+  }
+  return { texto, lote };
+}
+
+function cargarLote(lote) {
+  productoActual = lote.producto;
+  $('producto').value = productoActual;
+  paso.forEach((id, index) => {
+    if (lote.campos[index] !== undefined) $(id).value = lote.campos[index];
+  });
+  ingredientesEditados = true;
+  cargarFilas(lote.filas);
+}
+
+function recuperarGuardado() {
+  let recuperado;
   try {
-    localStorage.setItem(claveLote,JSON.stringify({producto:$('producto').value,campos:paso.map(id=>$(id).value),filas:datos.detalles.map(d=>[d.nombre,d.gramos,d.precio])}));
-    $('estado').textContent = 'Lote guardado en este dispositivo.';
-  } catch (_) { $('estado').textContent = 'Este navegador no permitió guardar el lote.'; }
+    recuperado = leerLoteGuardado();
+  } catch (_) {
+    guardadoInvalido = true;
+    actualizarControles();
+    informarGuardado('No se pudo abrir el guardado anterior. Si hay una copia en el navegador, se conservará.', true);
+    return false;
+  }
+  if (!recuperado.lote) return false;
+  textoCargado = recuperado.texto;
+  loteCargado = recuperado.lote;
+  guardadoInvalido = false;
+  cargarLote(loteCargado);
+  cargarReciente.hidden = true;
+  informarGuardado('Lote guardado recuperado en este navegador.');
+  return true;
+}
+
+async function conGuardadoLote(guardar) {
+  const locks = navigator.locks;
+  if (!locks?.request) return guardar();
+  let ejecutado = false;
+  try {
+    return await locks.request(claveLote, () => {
+      ejecutado = true;
+      return guardar();
+    });
+  } catch (error) {
+    if (ejecutado) throw error;
+    return guardar();
+  }
+}
+
+botonGuardar.onclick = async () => {
+  if (botonGuardar.disabled) return;
+  const lote = {
+    ...loteCargado,
+    producto: productoActual,
+    campos: paso.map(id => $(id).value),
+    filas: datos.detalles.map(detalle => [detalle.nombre, detalle.gramos, detalle.precio]),
+  };
+  guardando = true;
+  actualizarControles();
+  try {
+    const guardado = await conGuardadoLote(() => {
+      if (localStorage.getItem(claveLote) !== textoCargado) return false;
+      const texto = JSON.stringify(lote);
+      localStorage.setItem(claveLote, texto);
+      textoCargado = texto;
+      loteCargado = lote;
+      return true;
+    });
+    cargarReciente.hidden = guardado;
+    informarGuardado(
+      guardado ? 'Lote guardado en este navegador.' : 'Otra pestaña cambió el guardado. Tu borrador sigue abierto aquí.',
+      !guardado
+    );
+  } catch (_) {
+    informarGuardado('Este navegador no permitió guardar el lote. Tu borrador sigue en esta pestaña.', true);
+  } finally {
+    guardando = false;
+    actualizarControles();
+  }
+};
+
+cargarReciente.onclick = () => {
+  if (!window.confirm('¿Cargar el lote guardado? Se reemplazará el borrador de esta pestaña.')) return;
+  if (!recuperarGuardado() && !guardadoInvalido) {
+    informarGuardado('Ya no hay un lote guardado en este navegador. Tu borrador sigue aquí.', true);
+  }
 };
 $('imprimir').onclick = () => {
   if (demo || !datos?.terminado) return;
@@ -172,17 +546,11 @@ $('imprimir').onclick = () => {
 };
 const editable = $('config');
 editable.open = matchMedia('(min-width:766px)').matches;
-let guardado;
-try { if (!demo) guardado=JSON.parse(localStorage.getItem(claveLote)||'null'); } catch (_) {}
-if (guardado && Object.hasOwn(ejemplos,guardado.producto) && Array.isArray(guardado.campos) && Array.isArray(guardado.filas)) {
-  $('producto').value=guardado.producto;
-  paso.forEach((id,i)=>{ if(guardado.campos[i]!==undefined) $(id).value=guardado.campos[i]; });
-  cargarFilas(guardado.filas.filter(Array.isArray));
-} else cargarFilas(ejemplos[$('producto').value]);
+if (demo || !recuperarGuardado()) cargarFilas(ejemplos[productoActual]);
 
 if (demo){
   document.body.classList.add('demo');
-  for(const [id,tipo] of [['inscribir','vp-lotes-inscripcion'],['volver','vp-lotes-volver']]) {
+  for (const [id, tipo] of [['verCurso', 'vp-lotes-inscripcion'], ['inscribir', 'vp-lotes-inscripcion'], ['volver', 'vp-lotes-volver']]) {
     if (enDemo) $(id).onclick = ev => { ev.preventDefault(); parent.postMessage(tipo,parent.location.origin); };
   }
   let vence = Date.now() + DURACION_DEMO;
