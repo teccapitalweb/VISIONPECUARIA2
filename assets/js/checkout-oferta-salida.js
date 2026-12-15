@@ -14,6 +14,8 @@ export function createCheckoutExitFlow({ backend, slug, openPayment }) {
       openPayment(offer);
     }
   });
+  if (!dialog) return null;
+
   const onLanding = () => !document.hidden &&
     !location.hash.startsWith('#mi-curso') &&
     new URLSearchParams(location.search).get('pago') !== 'ok' &&
