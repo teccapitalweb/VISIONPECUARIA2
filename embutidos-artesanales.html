@@ -798,7 +798,7 @@
       <div class="herr-info">
         <span class="herr-tag">Herramienta incluida</span>
         <h3 id="herrCursoTitulo">Formulador de Lotes</h3>
-        <p>Ajusta las cantidades de tu receta y calcula el rendimiento, el costo por kilo y el precio de venta.</p>
+        <p>Prueba cuánto cuesta un lote de ejemplo, cambia su tamaño y consulta el precio sugerido para menudeo y mayoreo.</p>
       </div>
       <div class="herr-preview">
         <svg viewBox="0 0 140 104" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -1200,7 +1200,7 @@ function crearActividadDemo({ curso, overlay, frame, duracion, claveFin, finId, 
 <!-- visitas-panel:fin -->
 <script>
 const FUENTES_SIMULADOR_CURSO = [
-  '/herramienta-embutidos.html',
+  '/herramienta-embutidos.html?v=simulador-20261215',
   'https://raw.githubusercontent.com/teccapitalweb/VISIONPECUARIA2/ad351071f5dad01394ac942748041982e4db6cfd/herramienta-embutidos.html'
 ];
 (function(){
@@ -1214,7 +1214,7 @@ const FUENTES_SIMULADOR_CURSO = [
   if (!overlay || !abrir) return;
   var actividad = crearActividadDemo({ curso: 'embutidos', overlay, frame, duracion: 180000,
     claveFin: 'vp_formulador_demo_fin_v1', finId: 'fin', selectorFin: '[open]', atributoFin: 'open',
-    selectorCampos: '#config input, #config select, #filas input', selectorBotones: '#agregar, #filas button' });
+    selectorCampos: '#config input, #config select, #filas input', selectorBotones: '#agregar, #filas button, #simularMas' });
   var FUENTES = FUENTES_SIMULADOR_CURSO;
   var cargado = false, cargando = false, overflowPrevio = '';
 

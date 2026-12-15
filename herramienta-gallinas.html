@@ -65,7 +65,25 @@ body.demo .demo-pill{display:inline-flex}
 }
 .resumen{grid-area:resumen;min-width:0}
 .resumen h1{font:700 clamp(1.45rem,2.7vw,2.1rem)/1.15 var(--font-display);letter-spacing:-.035em}
-.resumen > p{margin:5px 0 15px;color:var(--muted);font-size:.87rem}
+.resumen-cabecera{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:13px}
+.resumen-cabecera p{margin-top:5px;color:var(--muted);font-size:.95rem}
+.resumen-cabecera .btn{flex:none}
+.resumen h1:focus,.panel summary:focus:not(:focus-visible){outline:none}
+.resultado-guia{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:10px 18px;margin-bottom:13px;padding:11px 13px;
+  border:1px solid var(--line);border-radius:12px;background:var(--accent-dim);
+}
+.ajuste-rapido{display:flex;align-items:center;gap:8px;font-size:.89rem;font-weight:700}
+.ajuste-rapido .btn{width:44px;height:44px;padding:0;font-size:1.15rem}
+.ajuste-rapido output{min-width:82px;text-align:center;font-variant-numeric:tabular-nums}
+.ajuste-rapido .btn:disabled{opacity:.5;cursor:default}
+.resultado-guia .btn.inscribir{display:none;text-decoration:none}
+body.demo .resultado-guia .btn.inscribir{display:inline-flex}
+.btn.solo-movil{display:none}
+.wrap [hidden]{display:none!important}
+.panel .acciones [role=status]{min-height:1.4em}
+.aviso-copiado{overflow-wrap:anywhere}
 .contenido{grid-area:contenido;min-width:0}
 .panel{grid-area:panel;min-width:0}
 .panel,.card,.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -88,7 +106,7 @@ body.demo .demo-pill{display:inline-flex}
 }
 .field input[type=date]{appearance:none}
 .field select{appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2352647a' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
-input[type=range]{display:block;width:100%;height:36px;appearance:none;background:transparent;margin:0;cursor:pointer}
+input[type=range]{display:block;width:100%;height:44px;appearance:none;background:transparent;margin:0;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:8px;background:#dce7f6}
 input[type=range]::-moz-range-track{height:6px;border-radius:8px;background:#dce7f6}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;margin-top:-8px;border:2px solid #fff;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
@@ -121,7 +139,7 @@ body.demo .btn.bloqueable{border-color:var(--line);background:var(--surface-2);c
 .insight svg{margin-top:2px;flex:none;color:var(--accent)}
 
 .tabs{display:flex;gap:4px;margin-bottom:13px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
-.tab{flex:1;min-width:0;min-height:42px;padding:6px;border:1px solid transparent;border-radius:8px;background:none;color:var(--muted);font:700 .88rem/1.16 var(--font-display);cursor:pointer}
+.tab{flex:1;min-width:0;min-height:44px;padding:6px;border:1px solid transparent;border-radius:8px;background:none;color:var(--muted);font:700 .88rem/1.16 var(--font-display);cursor:pointer}
 .tab:hover{color:var(--text)}
 .tab.activa{border-color:var(--line);background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(22,38,61,.08)}
 .vista{display:none}
@@ -185,6 +203,9 @@ body.demo-finalizada{overflow:hidden}
 @media(max-width:810px){
   .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:'resumen' 'panel' 'contenido';gap:12px}
   .panel summary{min-height:50px}
+  .btn.solo-movil{display:inline-flex}
+  .panel .acciones{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .panel .acciones :is([role=status],#btnRecargar,.solo-movil){grid-column:1 / -1}
   .topbar{padding-block:9px}
   .kpi{padding:11px 12px}
   .kpi .num{font-size:clamp(1.15rem,4.8vw,1.55rem)}
@@ -198,7 +219,12 @@ body.demo-finalizada{overflow:hidden}
   .brand-txt .kicker{font-size:.66rem}
   .demo-pill{padding-inline:7px;font-size:.72rem}
   .kpis{gap:8px}
-  .tab{font-size:.78rem}
+  .tab{font-size:.83rem;overflow-wrap:anywhere}
+  .resumen-cabecera{align-items:stretch;flex-direction:column;gap:8px}
+  .resumen-cabecera .btn{align-self:flex-start}
+  .resultado-guia{padding:9px;gap:8px}
+  .resultado-guia .btn.inscribir{flex-grow:1}
+  .ajuste-rapido{flex:1;justify-content:center}
   .card{padding:12px}
   .cal-item{grid-template-columns:77px minmax(0,1fr);row-gap:4px}
   .cal-item .chip{grid-column:2}
@@ -222,8 +248,21 @@ body.demo-finalizada{overflow:hidden}
 
 <div class="wrap">
   <section class="resumen" aria-labelledby="resumenTitulo">
-    <h1 id="resumenTitulo">Proyección de tu parvada</h1>
-    <p>Estima producción, costos y ganancia con tus datos.</p>
+    <div class="resumen-cabecera">
+      <div>
+        <h1 id="resumenTitulo" tabindex="-1">Proyección de tu parvada</h1>
+        <p>Compara la ganancia, el costo por huevo y cuándo recuperarías tu inversión.</p>
+      </div>
+      <button class="btn solo-movil" id="btnEditar" type="button" aria-controls="parametros">Editar precios y datos <span aria-hidden="true">↓</span></button>
+    </div>
+    <div class="resultado-guia">
+      <div class="ajuste-rapido" role="group" aria-label="Cambiar número de aves">
+        <button class="btn" id="menosAves" type="button" aria-label="Restar 50 aves">−</button>
+        <output for="inAves" id="avesRapidas">500 aves</output>
+        <button class="btn" id="masAves" type="button" aria-label="Sumar 50 aves">+</button>
+      </div>
+      <a class="btn inscribir" id="enlaceInscripcion" href="gallinas-de-postura.html#inscribete" target="_top">Ver curso e inscripción <span aria-hidden="true">→</span></a>
+    </div>
     <div class="kpis">
       <div class="kpi destacada">
         <div class="tag">Ganancia a 12 meses</div>
@@ -316,7 +355,9 @@ body.demo-finalizada{overflow:hidden}
         <svg class="candado" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2"/></svg>
         Copiar resumen
       </button>
-      <div class="aviso-copiado" id="avisoAccion"></div>
+      <button class="btn solo-movil" id="btnResultados" type="button">Ver resultados <span aria-hidden="true">↑</span></button>
+      <button class="btn" id="btnRecargar" type="button" hidden>Cargar escenario guardado</button>
+      <div class="aviso-copiado" id="avisoAccion" role="status"></div>
     </div>
     </div>
   </details>
@@ -362,7 +403,7 @@ body.demo-finalizada{overflow:hidden}
     <section class="vista" id="v-tabla">
       <div class="card">
         <h3>Detalle semana por semana</h3>
-        <div class="desc">Todas las cifras de tu proyección, listas para revisar o copiar</div>
+        <div class="desc">Todas las cifras de tu proyección. Desliza la tabla para ver las demás columnas.</div>
         <div class="tabla-scroll" tabindex="0" role="region" aria-label="Tabla semanal desplazable">
           <table>
             <thead>
@@ -673,7 +714,7 @@ function pintarCalendario(){
 }
 
 /* ================= RENDER PRINCIPAL ================= */
-let proyeccionActual, anchoGraficas = 0;
+let proyeccionActual, anchoGraficas = 0, vistaActiva = 'proyeccion', renderPendiente = false;
 
 function pintarGraficas(r, animar = false){
   const ancho = $('v-proyeccion').clientWidth;
@@ -739,9 +780,20 @@ function render(){
   $('insightTxt').innerHTML = txt;
 
   proyeccionActual = r;
-  pintarGraficas(r, !anchoGraficas);
+  pintarVista();
+}
 
-  // Tabla
+function pintarVista(){
+  if (vistaActiva === 'proyeccion'){
+    pintarGraficas(proyeccionActual, !anchoGraficas);
+  } else if (vistaActiva === 'calendario'){
+    pintarCalendario();
+  } else {
+    pintarTabla(proyeccionActual);
+  }
+}
+
+function pintarTabla(r){
   $('tbody').innerHTML = r.rows.map(d => `<tr>
     <td>Sem ${d.w} <span style="color:var(--muted)">· ${fmtFecha(fechaDeSemana(d.w))}</span></td>
     <td>${fmtN.format(Math.round(d.aves))}</td>
@@ -752,18 +804,54 @@ function render(){
     <td class="${d.margen < 0 ? 'neg' : 'pos'}">${fmtMX.format(d.margen)}</td>
     <td class="${d.acum < 0 ? 'neg' : ''}">${fmtMX.format(d.acum)}</td>
   </tr>`).join('');
-
-  pintarCalendario();
 }
 
 /* ================= EVENTOS ================= */
-['inAves','inLinea','inFecha','inEdad','inPrecio','inAlimento','inPollita','inMort','inOtros'].forEach(id => {
-  $(id).addEventListener('input', () => {
-    $('valAves').textContent = fmtN.format(+$('inAves').value);
-    $('valOtros').textContent = $('inOtros').value + '%';
+const CAMPOS = {
+  aves: 'inAves', linea: 'inLinea', fecha: 'inFecha', edadLlegada: 'inEdad',
+  precioHuevo: 'inPrecio', costoAlimento: 'inAlimento', costoPollita: 'inPollita',
+  mortMensual: 'inMort', otrosPct: 'inOtros'
+};
+function actualizarControles(){
+  const aves = $('inAves'), cantidad = aves.valueAsNumber;
+  const texto = fmtN.format(cantidad);
+  $('valAves').textContent = texto;
+  $('avesRapidas').value = texto + ' aves';
+  $('valOtros').textContent = $('inOtros').value + '%';
+  $('menosAves').disabled = cantidad <= Number(aves.min);
+  $('masAves').disabled = cantidad >= Number(aves.max);
+}
+function solicitarRender(){
+  if (renderPendiente) return;
+  renderPendiente = true;
+  requestAnimationFrame(() => {
+    renderPendiente = false;
     render();
   });
+}
+Object.values(CAMPOS).forEach(id => {
+  $(id).addEventListener('input', () => {
+    actualizarControles();
+    solicitarRender();
+  });
 });
+
+function ajustarAves(incremento){
+  const aves = $('inAves');
+  aves.valueAsNumber += incremento * Number(aves.step);
+  aves.dispatchEvent(new Event('input', {bubbles:true}));
+}
+$('menosAves').addEventListener('click', () => ajustarAves(-1));
+$('masAves').addEventListener('click', () => ajustarAves(1));
+function enfocarArea(el){
+  el.focus({preventScroll:true});
+  el.scrollIntoView({block:'start'});
+}
+$('btnEditar').addEventListener('click', () => {
+  $('parametros').open = true;
+  enfocarArea($('parametros').querySelector('summary'));
+});
+$('btnResultados').addEventListener('click', () => enfocarArea($('resumenTitulo')));
 document.querySelectorAll('.tab').forEach(t => {
   t.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach(x => {
@@ -772,21 +860,89 @@ document.querySelectorAll('.tab').forEach(t => {
     });
     document.querySelectorAll('.vista').forEach(x => x.classList.remove('activa'));
     $('v-' + t.dataset.v).classList.add('activa');
-    if (t.dataset.v === 'proyeccion') pintarGraficas(proyeccionActual);
+    vistaActiva = t.dataset.v;
+    pintarVista();
   });
 });
 
 function avisar(msg){
   const a = $('avisoAccion');
-  a.textContent = msg; a.classList.add('ver');
-  setTimeout(() => a.classList.remove('ver'), 2200);
+  a.textContent = msg;
+  a.classList.add('ver');
 }
-$('btnGuardar').addEventListener('click', () => {
+
+/* ================= GUARDADO ================= */
+const CLAVE_ESCENARIO = 'vp_simulador_escenario';
+let baseGuardada = null;
+let planGuardado = null;
+
+function leerEscenario(){
+  const original = localStorage.getItem(CLAVE_ESCENARIO);
+  if (original === null) return {original, plan:null};
+  const plan = JSON.parse(original);
+  if (!plan || typeof plan !== 'object' || Array.isArray(plan)) throw new Error('Escenario ilegible');
+  return {original, plan};
+}
+function cargarEscenario(){
+  try {
+    const {original, plan} = leerEscenario();
+    baseGuardada = original;
+    planGuardado = plan;
+    if (plan){
+      for (const [campo, id] of Object.entries(CAMPOS)){
+        if (typeof plan[campo] === 'number' || typeof plan[campo] === 'string'){
+          $(id).value = plan[campo];
+        }
+      }
+    }
+    return true;
+  } catch(_){
+    avisar('No se pudo leer el escenario guardado. Los datos se conservan en este navegador.');
+    return false;
+  }
+}
+function guardarEscenario(escenario){
+  const {original, plan} = leerEscenario();
+  if (original !== baseGuardada) return false;
+  const actualizado = { ...plan, ...escenario };
+  const datos = JSON.stringify(actualizado);
+  localStorage.setItem(CLAVE_ESCENARIO, datos);
+  baseGuardada = datos;
+  planGuardado = actualizado;
+  return true;
+}
+async function guardarConBloqueo(escenario){
+  if (!navigator.locks?.request) return guardarEscenario(escenario);
+  let ejecutado = false;
+  try {
+    return await navigator.locks.request(CLAVE_ESCENARIO, () => {
+      ejecutado = true;
+      return guardarEscenario(escenario);
+    });
+  } catch(error){
+    if (ejecutado) throw error;
+    return guardarEscenario(escenario);
+  }
+}
+$('btnRecargar').addEventListener('click', () => {
+  if (!window.confirm('¿Cargar el escenario guardado? Se reemplazarán los cambios sin guardar de esta pestaña.')) return;
+  if (!cargarEscenario()) return;
+  $('btnRecargar').hidden = true;
+  actualizarControles();
+  render();
+  avisar(planGuardado ? 'Escenario guardado cargado.' : 'No hay un escenario guardado en este navegador.');
+});
+$('btnGuardar').addEventListener('click', async () => {
   if (document.body.classList.contains('demo')){ avisar('Disponible al inscribirte al curso'); return; }
   try {
-    localStorage.setItem('vp_simulador_escenario', JSON.stringify(cfg()));
-    avisar('Escenario guardado en este dispositivo');
-  } catch(e){ avisar('No se pudo guardar en este navegador'); }
+    const guardado = await guardarConBloqueo(cfg());
+    $('btnRecargar').hidden = guardado;
+    avisar(guardado
+      ? 'Escenario guardado en este navegador.'
+      : 'Otra pestaña cambió el escenario guardado. Tus cambios siguen abiertos aquí.');
+  } catch(_){
+    avisar('No se pudo guardar. El escenario anterior se conserva y tus cambios siguen en esta pestaña.');
+  }
 });
 $('btnCopiar').addEventListener('click', async () => {
   if (document.body.classList.contains('demo')){ avisar('Disponible al inscribirte al curso'); return; }
@@ -813,10 +969,12 @@ let demoEmbebido = false;
 try { demoEmbebido = !!(window.frameElement && window.frameElement.dataset.demo === '1'); } catch(e){}
 const esDemo = demoEmbebido || location.hash === '#demo' || /[?&]demo=1/.test(location.search);
 if (demoEmbebido){
-  $('enlaceCurso').addEventListener('click', ev => {
-    ev.preventDefault();
-    window.parent.postMessage('vp-parvada-inscripcion', window.parent.location.origin);
-  });
+  for (const id of ['enlaceCurso','enlaceInscripcion']){
+    $(id).addEventListener('click', ev => {
+      ev.preventDefault();
+      window.parent.postMessage('vp-parvada-inscripcion', window.parent.location.origin);
+    });
+  }
   $('enlaceVolverCurso').addEventListener('click', ev => {
     ev.preventDefault();
     window.parent.postMessage('vp-parvada-volver-curso', window.parent.location.origin);
@@ -854,19 +1012,8 @@ function activarDemo(){
 (function init(){
   $('parametros').open = matchMedia('(min-width:811px)').matches;
   $('inFecha').value = fechaLocalHoy();
-  if (!esDemo){
-    try {
-      const g = JSON.parse(localStorage.getItem('vp_simulador_escenario') || 'null');
-      if (g){
-        $('inAves').value = g.aves; $('inLinea').value = g.linea; $('inFecha').value = g.fecha;
-        $('inEdad').value = g.edadLlegada; $('inPrecio').value = g.precioHuevo;
-        $('inAlimento').value = g.costoAlimento; $('inPollita').value = g.costoPollita;
-        $('inMort').value = g.mortMensual; $('inOtros').value = g.otrosPct;
-      }
-    } catch(e){}
-  }
-  $('valAves').textContent = fmtN.format(+$('inAves').value);
-  $('valOtros').textContent = $('inOtros').value + '%';
+  if (!esDemo && cargarEscenario() && planGuardado) avisar('Escenario guardado cargado.');
+  actualizarControles();
   render();
   if ('ResizeObserver' in window){
     new ResizeObserver(([entry]) => {

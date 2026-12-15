@@ -54,3 +54,80 @@ test('un escenario de pérdida mantiene saldo negativo y no inventa un punto de 
   assert.ok(resultado.acumFinal < resultado.gan12m);
   assert.ok(Number.isFinite(resultado.costoHuevo));
 });
+
+
+const campos = html.slice(html.indexOf('const CAMPOS ='), html.indexOf('function actualizarControles'));
+const guardado = html.slice(html.indexOf('const CLAVE_ESCENARIO ='), html.indexOf("$('btnRecargar').addEventListener"));
+
+function abrirEscenario(localStorage, locks) {
+  const valores = {};
+  const mensajes = [];
+  const contexto = {
+    localStorage, navigator: { locks }, avisar: mensaje => mensajes.push(mensaje),
+    $: id => valores[id] ??= {}
+  };
+  const controles = vm.runInNewContext(
+    campos + guardado + '\n({ cargarEscenario, guardarConBloqueo })',
+    contexto
+  );
+  return { ...controles, valores, mensajes };
+}
+
+function memoriaEscenario(inicial) {
+  const clave = 'vp_simulador_escenario';
+  const mapa = new Map(inicial === null ? [] : [[clave, inicial]]);
+  const escrituras = [];
+  return {
+    getItem: key => mapa.get(key) ?? null,
+    setItem(key, value) {
+      escrituras.push(key);
+      mapa.set(key, value);
+    },
+    get actual() { return mapa.get(clave); },
+    escrituras
+  };
+}
+
+test('abre un escenario plano anterior con valores cero y conserva sus campos al guardar', async () => {
+  const previo = JSON.stringify({ ...escenario, aves:750, costoPollita:0, otrosPct:0, anotacion:'Lote de diciembre' });
+  const storage = memoriaEscenario(previo);
+  const vista = abrirEscenario(storage);
+  assert.equal(vista.cargarEscenario(), true);
+  assert.equal(vista.valores.inAves.value, 750);
+  assert.equal(vista.valores.inFecha.value, escenario.fecha);
+  assert.equal(vista.valores.inPollita.value, 0);
+  assert.equal(vista.valores.inOtros.value, 0);
+  assert.equal(storage.actual, previo);
+  assert.deepEqual(storage.escrituras, []);
+  assert.equal(await vista.guardarConBloqueo({ ...escenario, aves:800 }), true);
+  assert.equal(JSON.parse(storage.actual).anotacion, 'Lote de diciembre');
+  assert.equal(JSON.parse(storage.actual).aves, 800);
+  assert.deepEqual(storage.escrituras, ['vp_simulador_escenario']);
+});
+
+test('una pestaña desactualizada no pisa el guardado reciente', async () => {
+  const storage = memoriaEscenario(JSON.stringify(escenario));
+  const nombresDeBloqueo = [];
+  const locks = { async request(clave, tarea) { nombresDeBloqueo.push(clave); return tarea(); } };
+  const anterior = abrirEscenario(storage);
+  const reciente = abrirEscenario(storage, locks);
+  assert.equal(anterior.cargarEscenario(), true);
+  assert.equal(reciente.cargarEscenario(), true);
+  assert.equal(await reciente.guardarConBloqueo({ ...escenario, aves:950 }), true);
+  assert.equal(await anterior.guardarConBloqueo({ ...escenario, aves:850 }), false);
+  assert.equal(anterior.valores.inAves.value, 500);
+  assert.equal(JSON.parse(storage.actual).aves, 950);
+  assert.deepEqual(nombresDeBloqueo, ['vp_simulador_escenario']);
+  assert.equal(anterior.cargarEscenario(), true);
+  assert.equal(anterior.valores.inAves.value, 950);
+});
+
+test('conserva datos ilegibles sin sobrescribirlos ni siquiera tras intentar guardar', async () => {
+  const storage = memoriaEscenario('{guardado parcial');
+  const vista = abrirEscenario(storage);
+  assert.equal(vista.cargarEscenario(), false);
+  assert.match(vista.mensajes.join(' '), /se conservan/);
+  await assert.rejects(() => vista.guardarConBloqueo(escenario));
+  assert.deepEqual(storage.escrituras, []);
+  assert.equal(storage.actual, '{guardado parcial');
+});
